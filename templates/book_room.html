@@ -1,0 +1,1719 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+{% set resort_image = resort[6] if resort|length > 6 and resort[6] else 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80' %}
+{% set avail_count = resort_availability.available %}
+{% set avail_total = resort_availability.total %}
+
+<div class="booking-page py-4 py-lg-5">
+    <div class="container-xl">
+        <form method="POST" id="bookingForm" novalidate>
+            <div class="row g-4 booking-layout">
+
+                <!-- ═══ STICKY SIDEBAR ═══ -->
+                <div class="col-12 col-lg-4 order-lg-1 order-2">
+                    <aside class="booking-sidebar-panel">
+                        <div class="booking-sidebar-inner">
+
+                            <div class="sidebar-resort-image rounded-4 overflow-hidden mb-3">
+                                <img src="{{ resort_image }}" alt="{{ resort[1] }}" class="w-100 h-100 object-fit-cover">
+                            </div>
+
+                            <div class="sidebar-resort-header mb-3">
+                                <span class="sidebar-category">{{ resort[4] if resort|length > 4 and resort[4] else 'Resort' }}</span>
+                                <h2 class="sidebar-resort-name">{{ resort[1] }}</h2>
+                                <p class="sidebar-location mb-0">
+                                    <i class="fas fa-map-marker-alt me-2"></i>{{ resort[2] }}
+                                </p>
+                            </div>
+
+                            <div class="sidebar-price-block mb-3">
+                                <span class="sidebar-price-label">From</span>
+                                <div class="sidebar-price-value">
+                                    ₹{{ resort[3] }}<span class="sidebar-price-unit"> / night</span>
+                                </div>
+                            </div>
+
+                            <div class="sidebar-block mb-3">
+                                {% if resort_fully_booked %}
+                                <div class="availability-badge availability-full">
+                                    <i class="fas fa-times-circle"></i>
+                                    <span>Fully Booked</span>
+                                </div>
+                                {% elif avail_count <= 2 %}
+                                <div class="availability-badge availability-low">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <span>Only {{ avail_count }} Room{% if avail_count != 1 %}s{% endif %} Left</span>
+                                </div>
+                                {% else %}
+                                <div class="availability-badge availability-ok">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>{{ avail_count }} Rooms Available</span>
+                                </div>
+                                {% endif %}
+                                <div class="availability-meta">Available: {{ avail_count }} / {{ avail_total }}</div>
+                            </div>
+
+                            <div class="sidebar-block mb-3">
+                                <h6 class="sidebar-block-title">Included Amenities</h6>
+                                <ul class="sidebar-amenities list-unstyled mb-0">
+                                    <li><i class="fas fa-check"></i> WiFi</li>
+                                    <li><i class="fas fa-check"></i> Swimming Pool</li>
+                                    <li><i class="fas fa-check"></i> Parking</li>
+                                    <li><i class="fas fa-check"></i> Air Conditioning</li>
+                                </ul>
+                            </div>
+
+                            <div class="sidebar-block sidebar-services-block mb-3">
+                                <h6 class="sidebar-block-title">Additional Services</h6>
+                                <div class="sidebar-services-list">
+                                    {% for key, service in additional_services.items() %}
+                                    <label class="sidebar-service-check">
+                                        <input class="sidebar-service-input service-checkbox" type="checkbox"
+                                               name="additional_services" value="{{ key }}" id="svc_{{ key }}"
+                                               data-price="{{ service[1] }}" data-label="{{ service[0] }}">
+                                        <span class="sidebar-service-text">
+                                            <span class="sidebar-service-name">{{ service[0] }}</span>
+                                            <span class="sidebar-service-price">₹{{ service[1] }}</span>
+                                        </span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="sidebar-block sidebar-summary-block">
+                                <h6 class="sidebar-block-title">Booking Summary</h6>
+                                <div class="summary-line">
+                                    <span>Room Cost</span>
+                                    <span id="sidebarRoomCost">₹0</span>
+                                </div>
+                                <div class="summary-line">
+                                    <span>Food Package Cost</span>
+                                    <span id="sidebarPackageCost">₹0</span>
+                                </div>
+                                <div class="summary-line">
+                                    <span>Additional Services Cost</span>
+                                    <span id="sidebarServicesTotal">₹0</span>
+                                </div>
+                                <div class="summary-line summary-grand">
+                                    <span>Grand Total</span>
+                                    <span id="sidebarGrandTotal">₹0</span>
+                                </div>
+                                <p class="summary-breakdown mb-0" id="calculationBreakdown">Select room &amp; dates</p>
+                            </div>
+
+                            <button type="submit" class="btn btn-booking-submit w-100 mt-3" id="bookBtn"
+                                {% if resort_fully_booked %}disabled{% endif %}>
+                                {% if resort_fully_booked %}
+                                <i class="fas fa-ban me-2"></i>Fully Booked
+                                {% else %}
+                                Review and Confirm Booking <i class="fas fa-arrow-right ms-2"></i>
+                                {% endif %}
+                            </button>
+                        </div>
+                    </aside>
+                </div>
+
+                <!-- ═══ MAIN CONTENT ═══ -->
+                <div class="col-12 col-lg-8 order-lg-2 order-1">
+                    <div class="booking-main-panel">
+
+                        <div class="booking-page-header mb-4">
+                            <h1 class="booking-page-title">Complete Your Booking</h1>
+                            <p class="booking-page-subtitle mb-0">Fill in your stay details below. Your total updates live in the summary panel.</p>
+                        </div>
+
+                        {% if error %}
+                        <div class="booking-alert booking-alert-danger mb-4">
+                            <i class="fas fa-exclamation-circle me-2"></i>{{ error }}
+                        </div>
+                        {% endif %}
+
+                        <div id="advanceBookingAlert" class="booking-alert booking-alert-warning mb-4 d-none">
+                            <i class="fas fa-calendar-alt me-2"></i>Bookings must be made at least 2 days before the check-in date.
+                        </div>
+
+                        <!-- Section 1: Stay Dates -->
+                        <section class="booking-section-card mb-4">
+                            <div class="booking-section-header">
+                                <span class="section-number">1</span>
+                                <div>
+                                    <h2 class="section-title">Stay Dates</h2>
+                                    <p class="section-desc mb-0">Check-in must be at least 2 days from today.</p>
+                                </div>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="booking-label" for="check_in">Check-In</label>
+                                    <input type="date" class="form-control booking-field" name="check_in" id="check_in" required min="{{ min_check_in }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="booking-label" for="check_out">Check-Out</label>
+                                    <input type="date" class="form-control booking-field" name="check_out" id="check_out" required>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Section 2: Room Selection -->
+                        <section class="booking-section-card mb-4">
+                            <div class="booking-section-header">
+                                <span class="section-number">2</span>
+                                <div>
+                                    <h2 class="section-title">Room Selection</h2>
+                                    <p class="section-desc mb-0">Choose a room type that fits your group.</p>
+                                </div>
+                            </div>
+                            <div class="row g-3">
+                                {% for room in rooms %}
+                                {% set room_full = room[3] <= 0 %}
+                                {% set room_avail = room[3] %}
+                                <div class="col-md-6">
+                                    <div class="room-card {% if room_full %}room-card-disabled{% endif %}"
+                                         {% if not room_full %}data-select-room="1"{% endif %}
+                                         data-room-id="{{ room[0] }}"
+                                         data-room-name="{{ room[1] }}"
+                                         data-room-price="{{ room[2] }}"
+                                         data-room-capacity="{{ room[6] }}"
+                                         data-available="{{ room[3] }}">
+                                        <input type="radio" name="room_id" value="{{ room[0] }}" id="room_{{ room[0] }}"
+                                               class="d-none room-radio" {% if room_full %}disabled{% else %}required{% endif %}>
+                                        <div class="room-card-top">
+                                            <h3 class="room-card-name">{{ room[1] }}</h3>
+                                            <i class="fas fa-check-circle room-check-icon"></i>
+                                        </div>
+                                        <div class="room-card-price">₹{{ room[2] }} <small>/ night</small></div>
+                                        <div class="room-card-meta">
+                                            <span><i class="fas fa-users me-1"></i>Up to {{ room[6] }} guests</span>
+                                        </div>
+                                        {% if room_full %}
+                                        <div class="availability-badge availability-full availability-sm mt-2">
+                                            <i class="fas fa-times-circle"></i><span>Fully Booked</span>
+                                        </div>
+                                        {% elif room_avail <= 2 %}
+                                        <div class="availability-badge availability-low availability-sm mt-2">
+                                            <i class="fas fa-exclamation-triangle"></i><span>Only {{ room_avail }} Left</span>
+                                        </div>
+                                        {% else %}
+                                        <div class="availability-badge availability-ok availability-sm mt-2">
+                                            <i class="fas fa-check-circle"></i><span>{{ room_avail }} Available</span>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="meal-plan-subsection mt-4 pt-4">
+                                <h3 class="subsection-title">Food &amp; Stay Packages</h3>
+                                <p class="subsection-desc">Select one meal plan for your stay. Charges apply per night.</p>
+                                <div class="meal-plan-list">
+                                    {% for key, pkg in food_packages.items() %}
+                                    <label class="meal-plan-option{% if key == 'standard' %} selected{% endif %}" data-select-package="1"
+                                           data-package-id="{{ key }}"
+                                           data-package-name="{{ pkg[0] }}"
+                                           data-package-price="{{ pkg[2] }}">
+                                        <input type="radio" name="package_id" value="{{ key }}" id="pkg_{{ key }}"
+                                               class="d-none package-radio" {% if key == 'standard' %}checked{% endif %} required>
+                                        <span class="meal-plan-radio-indicator"></span>
+                                        <span class="meal-plan-content">
+                                            <span class="meal-plan-info">
+                                                <span class="meal-plan-name">{{ pkg[0] }}</span>
+                                                <span class="meal-plan-desc">{{ pkg[1] }}</span>
+                                            </span>
+                                            <span class="meal-plan-price">
+                                                {% if pkg[2] == 0 %}
+                                                <span class="meal-plan-included">Included</span>
+                                                {% else %}
+                                                + ₹{{ pkg[2] }}<small>/night</small>
+                                                {% endif %}
+                                            </span>
+                                        </span>
+                                        <i class="fas fa-check meal-plan-check"></i>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Section 3: Guest Information -->
+                        <section class="booking-section-card mb-4">
+                            <div class="booking-section-header">
+                                <span class="section-number">3</span>
+                                <div>
+                                    <h2 class="section-title">Guest Information</h2>
+                                    <p class="section-desc mb-0">Primary guest contact details for this booking.</p>
+                                </div>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="booking-label" for="guest_name">Guest Name</label>
+                                    <input type="text" class="form-control booking-field" name="guest_name" id="guest_name" value="{{ user_name }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="booking-label" for="guest_email">Email</label>
+                                    <input type="email" class="form-control booking-field" name="guest_email" id="guest_email" value="{{ user_email }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="booking-label" for="guest_phone">Phone Number</label>
+                                    <input type="tel" class="form-control booking-field" name="guest_phone" id="guest_phone" required pattern="[0-9+\-\s()]{10,15}" inputmode="tel">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="booking-label" for="num_guests">Number of Guests</label>
+                                    <input type="number" class="form-control booking-field" name="num_guests" id="num_guests" min="1" max="20" value="1" required>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Section 4: Purpose of Stay -->
+                        <section class="booking-section-card mb-4">
+                            <div class="booking-section-header">
+                                <span class="section-number">4</span>
+                                <div>
+                                    <h2 class="section-title">Purpose of Stay</h2>
+                                    <p class="section-desc mb-0">Help us personalize your experience.</p>
+                                </div>
+                            </div>
+
+                            <div id="capacityAlert" class="booking-alert booking-alert-danger mb-3 d-none">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Selected room cannot accommodate the entered number of guests. Please choose a larger room.
+                            </div>
+
+                            <div class="purpose-grid">
+                                {% for opt in purpose_options %}
+                                <label class="purpose-option">
+                                    <input class="purpose-radio" type="radio" name="purpose_of_stay" id="purpose_{{ loop.index }}" value="{{ opt }}" required>
+                                    <span class="purpose-option-label">{{ opt }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+
+                            <div id="purposeOther" class="purpose-panel d-none mt-3">
+                                <label class="booking-label" for="other_purpose">Specify Purpose</label>
+                                <input type="text" class="form-control booking-field" name="other_purpose" id="other_purpose" placeholder="Tell us about your stay purpose">
+                            </div>
+
+                            <div id="purposeFamily" class="purpose-panel d-none mt-3">
+                                <p class="purpose-panel-hint">Adults + Children must equal Total Guests.</p>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="booking-label" for="num_adults">Number of Adults</label>
+                                        <input type="number" class="form-control booking-field" name="num_adults" id="num_adults" min="1" max="20" value="1">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="booking-label" for="num_children">Number of Children</label>
+                                        <input type="number" class="form-control booking-field" name="num_children" id="num_children" min="0" max="20" value="0">
+                                    </div>
+                                </div>
+                                <p class="purpose-panel-hint mt-2 mb-0" id="familySumHint"></p>
+                            </div>
+
+                            <div id="purposeFriends" class="purpose-panel d-none mt-3">
+                                <label class="booking-label" for="friends_num_guests">Number of Guests</label>
+                                <input type="number" class="form-control booking-field" name="friends_num_guests" id="friends_num_guests" min="1" max="20" value="1">
+                                <p class="purpose-panel-hint mt-2 mb-0">Must match Total Guests and not exceed room capacity (<span id="friendsCapHint">—</span>).</p>
+                            </div>
+
+                            <div id="purposeBusiness" class="purpose-panel d-none mt-3">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="booking-label" for="company_name">Company Name (Optional)</label>
+                                        <input type="text" class="form-control booking-field" name="company_name" id="company_name">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="booking-label" for="business_purpose">Business Purpose (Optional)</label>
+                                        <input type="text" class="form-control booking-field" name="business_purpose" id="business_purpose">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="purposeHoneymoon" class="purpose-panel d-none mt-3">
+                                <label class="booking-label" for="special_arrangement">Special Arrangement Request (Optional)</label>
+                                <textarea class="form-control booking-field" name="special_arrangement" id="special_arrangement" rows="3"></textarea>
+                            </div>
+
+                            <div id="purposeEvent" class="purpose-panel d-none mt-3">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="booking-label" for="event_type">Event Type</label>
+                                        <input type="text" class="form-control booking-field" name="event_type" id="event_type">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="booking-label" for="event_attendees">Number of Attendees</label>
+                                        <input type="number" class="form-control booking-field" name="event_attendees" id="event_attendees" min="1" max="50" value="1">
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Section 5: Special Requests -->
+                        <section class="booking-section-card mb-4">
+                            <div class="booking-section-header">
+                                <span class="section-number">5</span>
+                                <div>
+                                    <h2 class="section-title">Special Requests</h2>
+                                    <p class="section-desc mb-0">Any preferences or notes for your stay (optional).</p>
+                                </div>
+                            </div>
+                            <label class="booking-label" for="special_requests">Your Requests</label>
+                            <textarea class="form-control booking-field booking-textarea" name="special_requests" id="special_requests" rows="4" placeholder="Early check-in, dietary requirements, celebration setup, etc."></textarea>
+                        </section>
+
+                        <!-- Section 6: Booking Review -->
+                        <section class="booking-section-card booking-review-card mb-4">
+                            <div class="booking-section-header">
+                                <span class="section-number">6</span>
+                                <div>
+                                    <h2 class="section-title">Booking Review</h2>
+                                    <p class="section-desc mb-0">Confirm your selections before proceeding.</p>
+                                </div>
+                            </div>
+                            <div class="review-grid">
+                                <div class="review-item">
+                                    <span class="review-label">Resort</span>
+                                    <span class="review-value" id="reviewResortName">{{ resort[1] }}</span>
+                                </div>
+                                <div class="review-item">
+                                    <span class="review-label">Room Type</span>
+                                    <span class="review-value" id="reviewRoomType">—</span>
+                                </div>
+                                <div class="review-item">
+                                    <span class="review-label">Food Package</span>
+                                    <span class="review-value" id="reviewFoodPackage">Standard Stay</span>
+                                </div>
+                                <div class="review-item">
+                                    <span class="review-label">Stay Duration</span>
+                                    <span class="review-value" id="reviewDuration">—</span>
+                                </div>
+                                <div class="review-item">
+                                    <span class="review-label">Guests</span>
+                                    <span class="review-value" id="reviewGuests">1 guest</span>
+                                </div>
+                                <div class="review-item review-item-full">
+                                    <span class="review-label">Selected Services</span>
+                                    <span class="review-value" id="reviewServices">None</span>
+                                </div>
+                                <div class="review-item review-item-total">
+                                    <span class="review-label">Total Amount</span>
+                                    <span class="review-value review-total" id="reviewTotal">₹0</span>
+                                </div>
+                            </div>
+
+                            <!-- Hidden price displays for JS compatibility -->
+                            <span id="basePriceDisplay" class="d-none">₹0</span>
+                            <span id="packagePriceDisplay" class="d-none">₹0</span>
+                            <span id="servicesPriceDisplay" class="d-none">₹0</span>
+                            <span id="totalPriceDisplay" class="d-none">₹0</span>
+                            <span id="packageNote" class="d-none"></span>
+
+                            <button type="submit" class="btn btn-booking-submit w-100 mt-4 d-lg-none" id="bookBtnMobile"
+                                {% if resort_fully_booked %}disabled{% endif %}>
+                                {% if resort_fully_booked %}
+                                <i class="fas fa-ban me-2"></i>Fully Booked
+                                {% else %}
+                                Review and Confirm Booking <i class="fas fa-arrow-right ms-2"></i>
+                                {% endif %}
+                            </button>
+                        </section>
+
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.booking-page {
+    --booking-emerald: #10b981;
+    --booking-emerald-dark: #059669;
+    --booking-card-bg: rgba(30, 41, 59, 0.65);
+    --booking-card-border: rgba(255, 255, 255, 0.08);
+    --booking-sidebar-bg: linear-gradient(160deg, #0f766e 0%, #059669 55%, #10b981 100%);
+    --booking-text-muted: rgba(255, 255, 255, 0.55);
+}
+
+.booking-layout {
+    align-items: flex-start;
+}
+
+/* ── Sticky Sidebar ── */
+.booking-sidebar-panel {
+    background: var(--booking-sidebar-bg);
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    max-width: 100%;
+}
+
+.booking-sidebar-inner {
+    padding: 1.25rem;
+}
+
+@media (min-width: 992px) {
+    .booking-sidebar-inner {
+        position: sticky;
+        top: 88px;
+        max-height: calc(100vh - 100px);
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 1.5rem;
+    }
+    .booking-sidebar-inner::-webkit-scrollbar {
+        width: 4px;
+    }
+    .booking-sidebar-inner::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.25);
+        border-radius: 4px;
+    }
+}
+
+.sidebar-resort-image {
+    height: 160px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.sidebar-category {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #a7f3d0;
+    margin-bottom: 0.35rem;
+}
+
+.sidebar-resort-name {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.35rem;
+    line-height: 1.25;
+}
+
+.sidebar-location {
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.sidebar-price-block {
+    padding: 0.85rem 1rem;
+    background: rgba(0, 0, 0, 0.15);
+    border-radius: 12px;
+}
+
+.sidebar-price-label {
+    display: block;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: rgba(255, 255, 255, 0.65);
+    margin-bottom: 0.15rem;
+}
+
+.sidebar-price-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.1;
+}
+
+.sidebar-price-unit {
+    font-size: 0.9rem;
+    font-weight: 500;
+    opacity: 0.75;
+}
+
+.sidebar-block {
+    padding: 0.85rem 1rem;
+    background: rgba(0, 0, 0, 0.12);
+    border-radius: 12px;
+}
+
+.sidebar-block-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 0.65rem;
+}
+
+.availability-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #fff;
+}
+
+.availability-badge.availability-sm {
+    font-size: 0.78rem;
+}
+
+.availability-ok i { color: #6ee7b7; }
+.availability-low i { color: #fcd34d; }
+.availability-full i { color: #fca5a5; }
+
+.availability-meta {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.55);
+    margin-top: 0.35rem;
+}
+
+.sidebar-amenities li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.9);
+    padding: 0.2rem 0;
+}
+
+.sidebar-amenities li i {
+    color: #6ee7b7;
+    font-size: 0.7rem;
+    width: 14px;
+}
+
+/* Additional Services */
+.sidebar-services-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.sidebar-service-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.45rem 0.35rem;
+    margin: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.sidebar-service-check:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.sidebar-service-input {
+    float: none !important;
+    position: static !important;
+    margin: 0.15rem 0 0 0 !important;
+    width: 1.1em;
+    height: 1.1em;
+    min-width: 1.1em;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.sidebar-service-input:checked {
+    background-color: #fff;
+    border-color: #fff;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%2310b981' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M6 10l3 3 6-6'/%3e%3c/svg%3e");
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.sidebar-service-text {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.sidebar-service-name {
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.92);
+    line-height: 1.35;
+}
+
+.sidebar-service-price {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #a7f3d0;
+    white-space: nowrap;
+}
+
+/* Sidebar Summary */
+.summary-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.8);
+    padding: 0.35rem 0;
+}
+
+.summary-line span:last-child {
+    font-weight: 600;
+    color: #fff;
+}
+
+.summary-line.summary-grand {
+    margin-top: 0.5rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.summary-line.summary-grand span:last-child {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #fff;
+}
+
+.summary-breakdown {
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.5);
+    margin-top: 0.5rem;
+    line-height: 1.4;
+}
+
+.btn-booking-submit {
+    background: #fff;
+    color: #047857;
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 0.85rem 1rem;
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.3;
+}
+
+.btn-booking-submit:hover:not(:disabled) {
+    background: #ecfdf5;
+    color: #065f46;
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+}
+
+.btn-booking-submit:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* ── Main Panel ── */
+.booking-main-panel {
+    background: var(--booking-card-bg);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--booking-card-border);
+    border-radius: 20px;
+    padding: 1.5rem;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15);
+}
+
+@media (min-width: 992px) {
+    .booking-main-panel {
+        padding: 2rem;
+    }
+}
+
+.booking-page-title {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 0.35rem;
+}
+
+.booking-page-subtitle {
+    font-size: 0.9rem;
+    color: var(--booking-text-muted);
+}
+
+.booking-alert {
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    font-size: 0.875rem;
+}
+
+.booking-alert-danger {
+    background: rgba(239, 68, 68, 0.12);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.booking-alert-warning {
+    background: rgba(250, 204, 21, 0.1);
+    color: #fcd34d;
+    border: 1px solid rgba(250, 204, 21, 0.2);
+}
+
+.booking-section-card {
+    background: rgba(15, 23, 42, 0.45);
+    border: 1px solid var(--booking-card-border);
+    border-radius: 16px;
+    padding: 1.25rem;
+}
+
+@media (min-width: 768px) {
+    .booking-section-card {
+        padding: 1.5rem;
+    }
+}
+
+.booking-section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.section-number {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--booking-emerald);
+    font-weight: 800;
+    font-size: 0.95rem;
+    border-radius: 10px;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.2rem;
+}
+
+.section-desc {
+    font-size: 0.82rem;
+    color: var(--booking-text-muted);
+}
+
+.booking-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.75);
+    margin-bottom: 0.4rem;
+}
+
+.booking-field {
+    background: rgba(15, 23, 42, 0.6) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: #fff !important;
+    border-radius: 10px !important;
+    min-height: 46px;
+    padding: 0.65rem 0.9rem;
+}
+
+.booking-field:focus {
+    border-color: var(--booking-emerald) !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
+}
+
+.booking-textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    opacity: 0.5;
+}
+
+/* Room Cards */
+.room-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 2px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    height: 100%;
+}
+
+.room-card:hover:not(.room-card-disabled) {
+    border-color: rgba(16, 185, 129, 0.4);
+    background: rgba(255, 255, 255, 0.05);
+    transform: translateY(-2px);
+}
+
+.room-card.selected {
+    border-color: var(--booking-emerald) !important;
+    background: rgba(16, 185, 129, 0.1);
+    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.3);
+}
+
+.room-card-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.room-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.5rem;
+}
+
+.room-card-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    margin: 0;
+}
+
+.room-check-icon {
+    color: var(--booking-emerald);
+    opacity: 0;
+    transition: opacity 0.2s;
+    font-size: 1.1rem;
+}
+
+.room-card.selected .room-check-icon {
+    opacity: 1;
+}
+
+.room-card-price {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--booking-emerald);
+    margin-bottom: 0.35rem;
+}
+
+.room-card-price small {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--booking-text-muted);
+}
+
+.room-card-meta {
+    font-size: 0.78rem;
+    color: var(--booking-text-muted);
+}
+
+/* Packages */
+.subsection-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.25rem;
+}
+
+.subsection-desc {
+    font-size: 0.8rem;
+    color: var(--booking-text-muted);
+    margin-bottom: 1rem;
+}
+
+.packages-subsection,
+.meal-plan-subsection {
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Food & Stay Packages (meal plan selection) */
+.meal-plan-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.meal-plan-option {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.9rem 1rem;
+    margin: 0;
+    background: rgba(255, 255, 255, 0.03);
+    border: 2px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.meal-plan-option:hover {
+    border-color: rgba(16, 185, 129, 0.35);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.meal-plan-option.selected {
+    border-color: var(--booking-emerald);
+    background: rgba(16, 185, 129, 0.1);
+    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.25);
+}
+
+.meal-plan-radio-indicator {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+    position: relative;
+    transition: all 0.2s;
+}
+
+.meal-plan-option.selected .meal-plan-radio-indicator {
+    border-color: var(--booking-emerald);
+    background: var(--booking-emerald);
+    box-shadow: inset 0 0 0 3px rgba(15, 23, 42, 0.85);
+}
+
+.meal-plan-content {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.meal-plan-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.meal-plan-name {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.meal-plan-desc {
+    font-size: 0.78rem;
+    color: var(--booking-text-muted);
+    line-height: 1.35;
+}
+
+.meal-plan-price {
+    flex-shrink: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--booking-emerald);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.meal-plan-price small {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--booking-text-muted);
+}
+
+.meal-plan-included {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.15);
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+}
+
+.meal-plan-check {
+    position: absolute;
+    top: 0.65rem;
+    right: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--booking-emerald);
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.meal-plan-option.selected .meal-plan-check {
+    opacity: 1;
+}
+
+@media (max-width: 575px) {
+    .meal-plan-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.35rem;
+    }
+    .meal-plan-price {
+        text-align: left;
+    }
+}
+
+/* Purpose */
+.purpose-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.5rem;
+}
+
+.purpose-option {
+    display: flex;
+    align-items: center;
+    padding: 0.65rem 0.85rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin: 0;
+}
+
+.purpose-option:hover {
+    border-color: rgba(16, 185, 129, 0.35);
+}
+
+.purpose-option:has(.purpose-radio:checked) {
+    border-color: var(--booking-emerald);
+    background: rgba(16, 185, 129, 0.1);
+}
+
+.purpose-radio {
+    margin-right: 0.5rem;
+    accent-color: var(--booking-emerald);
+}
+
+.purpose-option-label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.purpose-panel {
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.15);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.purpose-panel-hint {
+    font-size: 0.8rem;
+    color: var(--booking-text-muted);
+}
+
+/* Review Section */
+.booking-review-card {
+    background: rgba(16, 185, 129, 0.06);
+    border-color: rgba(16, 185, 129, 0.2);
+}
+
+.review-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem 1.5rem;
+}
+
+.review-item-full {
+    grid-column: 1 / -1;
+}
+
+.review-item-total {
+    grid-column: 1 / -1;
+    padding-top: 0.85rem;
+    margin-top: 0.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.review-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--booking-text-muted);
+    margin-bottom: 0.15rem;
+}
+
+.review-value {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #fff;
+}
+
+.review-total {
+    font-size: 1.5rem !important;
+    font-weight: 800 !important;
+    color: var(--booking-emerald) !important;
+}
+
+@media (max-width: 575px) {
+    .review-grid {
+        grid-template-columns: 1fr;
+    }
+    .purpose-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+</style>
+
+<script>
+(function() {
+    const MIN_CHECK_IN = '{{ min_check_in }}';
+    const ADVANCE_BOOKING_MSG = 'Bookings must be made at least 2 days before the check-in date.';
+    const RESORT_FULLY_BOOKED = {{ 'true' if resort_fully_booked else 'false' }};
+
+    let selectedRoomPrice = 0;
+    let selectedPackagePrice = 0;
+    let selectedRoomCapacity = 0;
+    let selectedRoomName = '';
+    let selectedPackageName = '';
+    let nights = 0;
+    const CAPACITY_MSG = 'Selected room cannot accommodate the entered number of guests. Please choose a larger room.';
+
+    function formatLocalDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+    }
+
+    function parseMoney(val) {
+        const n = parseFloat(val);
+        return isNaN(n) ? 0 : n;
+    }
+
+    function formatCurrency(amount) {
+        return '₹' + Math.round(amount).toLocaleString('en-IN');
+    }
+
+    function selectRoomCard(card) {
+        const id = card.dataset.roomId;
+        const radio = document.getElementById('room_' + id);
+        if (!radio || radio.disabled) return;
+        radio.checked = true;
+        document.querySelectorAll('.room-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedRoomPrice = parseMoney(card.dataset.roomPrice);
+        selectedRoomCapacity = parseInt(card.dataset.roomCapacity, 10) || 0;
+        selectedRoomName = card.dataset.roomName || '';
+        updatePrice();
+        validateCapacity();
+        updateBookButton();
+    }
+
+    function selectPackageCard(card) {
+        const id = card.dataset.packageId;
+        const radio = document.getElementById('pkg_' + id);
+        if (!radio) return;
+        radio.checked = true;
+        document.querySelectorAll('.meal-plan-option').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedPackagePrice = parseMoney(card.dataset.packagePrice);
+        selectedPackageName = card.dataset.packageName || '';
+        updatePrice();
+        updateBookButton();
+    }
+
+    function readSelectedPricesFromRadios() {
+        const roomRadio = document.querySelector('input[name="room_id"]:checked:not(:disabled)');
+        if (roomRadio) {
+            const card = roomRadio.closest('.room-card');
+            if (card) {
+                selectedRoomPrice = parseMoney(card.dataset.roomPrice);
+                selectedRoomCapacity = parseInt(card.dataset.roomCapacity, 10) || 0;
+                selectedRoomName = card.dataset.roomName || '';
+            }
+        }
+        const pkgRadio = document.querySelector('input[name="package_id"]:checked');
+        if (pkgRadio) {
+            const card = pkgRadio.closest('.meal-plan-option');
+            if (card) {
+                selectedPackagePrice = parseMoney(card.dataset.packagePrice);
+                selectedPackageName = card.dataset.packageName || '';
+            }
+        }
+    }
+
+    function getServicesTotal() {
+        const form = document.getElementById('bookingForm');
+        if (!form) return 0;
+        let total = 0;
+        form.querySelectorAll('input[name="additional_services"]:checked').forEach(function(cb) {
+            const price = Number(cb.getAttribute('data-price'));
+            if (!isNaN(price)) total += price;
+        });
+        return total;
+    }
+
+    function getSelectedServiceLabels() {
+        const form = document.getElementById('bookingForm');
+        if (!form) return [];
+        const labels = [];
+        form.querySelectorAll('input[name="additional_services"]:checked').forEach(function(cb) {
+            labels.push(cb.getAttribute('data-label') || cb.value);
+        });
+        return labels;
+    }
+
+    function isCheckInValid(checkInStr) {
+        if (!checkInStr || !MIN_CHECK_IN) return false;
+        return checkInStr >= MIN_CHECK_IN;
+    }
+
+    function calcNights(checkIn, checkOut) {
+        if (!checkIn || !checkOut) return 0;
+        const partsIn = checkIn.split('-').map(Number);
+        const partsOut = checkOut.split('-').map(Number);
+        const d1 = new Date(partsIn[0], partsIn[1] - 1, partsIn[2]);
+        const d2 = new Date(partsOut[0], partsOut[1] - 1, partsOut[2]);
+        const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+        return diff > 0 ? diff : 0;
+    }
+
+    function formatDisplayDate(iso) {
+        if (!iso) return '';
+        const p = iso.split('-').map(Number);
+        const d = new Date(p[0], p[1] - 1, p[2]);
+        return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function setDisplayAmount(id, amount) {
+        const el = document.getElementById(id);
+        if (el) el.innerText = formatCurrency(amount);
+    }
+
+    function updateReviewSection(roomTotal, packageTotal, servicesTotal, grandTotal) {
+        const checkIn = document.getElementById('check_in').value;
+        const checkOut = document.getElementById('check_out').value;
+        const numGuests = parseInt(document.getElementById('num_guests').value, 10) || 1;
+
+        const roomEl = document.getElementById('reviewRoomType');
+        if (roomEl) roomEl.innerText = selectedRoomName || '—';
+
+        const foodEl = document.getElementById('reviewFoodPackage');
+        if (foodEl) foodEl.innerText = selectedPackageName || 'Standard Stay';
+
+        const durEl = document.getElementById('reviewDuration');
+        if (durEl) {
+            if (checkIn && checkOut && nights > 0) {
+                durEl.innerText = formatDisplayDate(checkIn) + ' → ' + formatDisplayDate(checkOut) + ' (' + nights + ' night' + (nights !== 1 ? 's' : '') + ')';
+            } else {
+                durEl.innerText = '—';
+            }
+        }
+
+        const guestsEl = document.getElementById('reviewGuests');
+        if (guestsEl) guestsEl.innerText = numGuests + ' guest' + (numGuests !== 1 ? 's' : '');
+
+        const svcLabels = getSelectedServiceLabels();
+        const svcEl = document.getElementById('reviewServices');
+        if (svcEl) svcEl.innerText = svcLabels.length ? svcLabels.join(', ') : 'None';
+
+        const totalEl = document.getElementById('reviewTotal');
+        if (totalEl) totalEl.innerText = formatCurrency(grandTotal);
+
+        setDisplayAmount('sidebarRoomCost', roomTotal);
+        setDisplayAmount('sidebarPackageCost', packageTotal);
+        setDisplayAmount('sidebarServicesTotal', servicesTotal);
+        setDisplayAmount('sidebarGrandTotal', grandTotal);
+    }
+
+    function getSelectedPurpose() {
+        const r = document.querySelector('input[name="purpose_of_stay"]:checked');
+        return r ? r.value : '';
+    }
+
+    function updatePurposePanels() {
+        const purpose = getSelectedPurpose();
+        document.querySelectorAll('.purpose-panel').forEach(p => p.classList.add('d-none'));
+        const capHint = document.getElementById('friendsCapHint');
+        if (capHint) capHint.innerText = selectedRoomCapacity > 0 ? selectedRoomCapacity : '—';
+
+        if (purpose === 'Family Vacation') document.getElementById('purposeFamily').classList.remove('d-none');
+        if (purpose === 'Friends Trip') document.getElementById('purposeFriends').classList.remove('d-none');
+        if (purpose === 'Business Trip') document.getElementById('purposeBusiness').classList.remove('d-none');
+        if (purpose === 'Honeymoon') document.getElementById('purposeHoneymoon').classList.remove('d-none');
+        if (purpose === 'Event / Function') document.getElementById('purposeEvent').classList.remove('d-none');
+        if (purpose === 'Other') document.getElementById('purposeOther').classList.remove('d-none');
+        updateFamilySumHint();
+        validateCapacity();
+    }
+
+    function updateFamilySumHint() {
+        const hint = document.getElementById('familySumHint');
+        if (!hint || getSelectedPurpose() !== 'Family Vacation') return;
+        const adults = parseInt(document.getElementById('num_adults').value, 10) || 0;
+        const children = parseInt(document.getElementById('num_children').value, 10) || 0;
+        const total = parseInt(document.getElementById('num_guests').value, 10) || 0;
+        const sum = adults + children;
+        if (sum === total) {
+            hint.innerText = '✓ Adults + Children = ' + total + ' guests';
+            hint.className = 'purpose-panel-hint mt-2 mb-0 text-success';
+        } else {
+            hint.innerText = 'Adults (' + adults + ') + Children (' + children + ') = ' + sum + '; must equal Total Guests (' + total + ')';
+            hint.className = 'purpose-panel-hint mt-2 mb-0 text-warning';
+        }
+    }
+
+    function getEffectiveGuestCount() {
+        const purpose = getSelectedPurpose();
+        const total = parseInt(document.getElementById('num_guests').value, 10) || 0;
+        if (purpose === 'Friends Trip') {
+            return parseInt(document.getElementById('friends_num_guests').value, 10) || 0;
+        }
+        if (purpose === 'Event / Function') {
+            return parseInt(document.getElementById('event_attendees').value, 10) || 0;
+        }
+        return total;
+    }
+
+    function validateCapacity() {
+        const alertEl = document.getElementById('capacityAlert');
+        if (!alertEl) return true;
+        if (!selectedRoomCapacity || selectedRoomCapacity <= 0) {
+            alertEl.classList.add('d-none');
+            return true;
+        }
+        const guests = getEffectiveGuestCount();
+        const over = guests > selectedRoomCapacity;
+        alertEl.classList.toggle('d-none', !over);
+        return !over;
+    }
+
+    function isValidPhone(phone) {
+        const digits = (phone || '').replace(/\D/g, '');
+        return digits.length >= 10 && digits.length <= 15;
+    }
+
+    function validateBookingExtras() {
+        const purpose = getSelectedPurpose();
+        if (!purpose) {
+            alert('Please select a purpose of stay.');
+            return false;
+        }
+        const phone = document.getElementById('guest_phone').value.trim();
+        if (!isValidPhone(phone)) {
+            alert('Please provide a valid phone number (at least 10 digits).');
+            return false;
+        }
+        const total = parseInt(document.getElementById('num_guests').value, 10) || 0;
+        if (total < 1) {
+            alert('Total guests must be greater than 0.');
+            return false;
+        }
+        if (purpose === 'Family Vacation') {
+            const adults = parseInt(document.getElementById('num_adults').value, 10) || 0;
+            const children = parseInt(document.getElementById('num_children').value, 10) || 0;
+            if (adults < 1) { alert('At least 1 adult is required.'); return false; }
+            if (adults + children !== total) {
+                alert('Adults + Children must equal Total Guests.');
+                return false;
+            }
+        }
+        if (purpose === 'Friends Trip') {
+            const fg = parseInt(document.getElementById('friends_num_guests').value, 10) || 0;
+            if (fg !== total) {
+                alert('Friends trip guest count must match Total Guests.');
+                return false;
+            }
+        }
+        if (purpose === 'Event / Function') {
+            const et = document.getElementById('event_type').value.trim();
+            const att = parseInt(document.getElementById('event_attendees').value, 10) || 0;
+            if (!et) { alert('Please specify the event type.'); return false; }
+            if (att !== total) {
+                alert('Number of attendees must equal Total Guests.');
+                return false;
+            }
+        }
+        if (purpose === 'Other') {
+            const other = document.getElementById('other_purpose').value.trim();
+            if (!other) {
+                alert('Please specify your purpose of stay.');
+                return false;
+            }
+        }
+        if (!validateCapacity()) {
+            alert(CAPACITY_MSG);
+            return false;
+        }
+        return true;
+    }
+
+    function updatePrice() {
+        readSelectedPricesFromRadios();
+        const checkIn = document.getElementById('check_in').value;
+        const checkOut = document.getElementById('check_out').value;
+        const alertEl = document.getElementById('advanceBookingAlert');
+
+        if (checkIn && !isCheckInValid(checkIn)) {
+            alertEl.classList.remove('d-none');
+        } else {
+            alertEl.classList.add('d-none');
+        }
+
+        nights = calcNights(checkIn, checkOut);
+
+        if (checkIn && checkOut && nights <= 0) {
+            setDisplayAmount('totalPriceDisplay', 0);
+            setDisplayAmount('basePriceDisplay', 0);
+            setDisplayAmount('packagePriceDisplay', 0);
+            setDisplayAmount('servicesPriceDisplay', 0);
+            updateReviewSection(0, 0, 0, 0);
+            document.getElementById('calculationBreakdown').innerText = 'Check-out must be after check-in';
+            updateBookButton();
+            return;
+        }
+
+        const servicesTotal = getServicesTotal();
+        const roomTotal = selectedRoomPrice > 0 && nights > 0 ? selectedRoomPrice * nights : 0;
+        const packageTotal = selectedPackagePrice > 0 && nights > 0 ? selectedPackagePrice * nights : 0;
+        const grandTotal = roomTotal + packageTotal + servicesTotal;
+
+        setDisplayAmount('basePriceDisplay', roomTotal);
+        setDisplayAmount('packagePriceDisplay', packageTotal);
+        setDisplayAmount('servicesPriceDisplay', servicesTotal);
+        setDisplayAmount('totalPriceDisplay', grandTotal);
+        updateReviewSection(roomTotal, packageTotal, servicesTotal, grandTotal);
+
+        const pkgNote = document.getElementById('packageNote');
+        if (pkgNote) {
+            pkgNote.innerText = nights > 0 && selectedPackagePrice > 0
+                ? '(₹' + selectedPackagePrice + '/night × ' + nights + ')' : '';
+        }
+
+        const breakdownEl = document.getElementById('calculationBreakdown');
+        if (selectedRoomPrice > 0 && nights > 0) {
+            let breakdown = '₹' + selectedRoomPrice + '/night × ' + nights + ' nights';
+            if (selectedPackagePrice > 0) breakdown += ' + food package';
+            if (servicesTotal > 0) breakdown += ' + services';
+            breakdownEl.innerText = breakdown;
+        } else if (nights > 0) {
+            breakdownEl.innerText = 'Select a room to see total';
+        } else {
+            breakdownEl.innerText = 'Select room & valid dates';
+        }
+        updateBookButton();
+    }
+
+    function scrollToField(el) {
+        if (!el) return;
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (typeof el.focus === 'function') {
+            setTimeout(function() { el.focus(); }, 400);
+        }
+    }
+
+    function updateBookButton() {
+        const btns = [document.getElementById('bookBtn'), document.getElementById('bookBtnMobile')];
+        const coreReady = (function() {
+            if (RESORT_FULLY_BOOKED) return false;
+            const roomId = document.querySelector('input[name="room_id"]:checked:not(:disabled)');
+            const packageId = document.querySelector('input[name="package_id"]:checked');
+            const checkIn = document.getElementById('check_in').value;
+            const checkOut = document.getElementById('check_out').value;
+            return !!(roomId && packageId && nights > 0 && checkIn && checkOut && isCheckInValid(checkIn));
+        })();
+
+        btns.forEach(function(btn) {
+            if (!btn) return;
+            if (RESORT_FULLY_BOOKED) {
+                btn.disabled = true;
+                return;
+            }
+            btn.disabled = !coreReady;
+            btn.style.opacity = coreReady ? '1' : '0.6';
+            btn.style.cursor = coreReady ? 'pointer' : 'not-allowed';
+        });
+    }
+
+    function initDefaultDates() {
+        const checkInEl = document.getElementById('check_in');
+        const checkOutEl = document.getElementById('check_out');
+        if (!checkInEl || !checkOutEl || !MIN_CHECK_IN) return;
+
+        const parts = MIN_CHECK_IN.split('-').map(Number);
+        const minDate = new Date(parts[0], parts[1] - 1, parts[2]);
+        const outDate = new Date(minDate);
+        outDate.setDate(outDate.getDate() + 2);
+
+        checkInEl.value = MIN_CHECK_IN;
+        checkOutEl.value = formatLocalDate(outDate);
+        checkOutEl.min = MIN_CHECK_IN;
+    }
+
+    function autoSelectDefaults() {
+        const firstRoom = document.querySelector('[data-select-room]:not(.room-card-disabled)');
+        if (firstRoom) selectRoomCard(firstRoom);
+        const firstPkg = document.querySelector('.meal-plan-option[data-select-package]');
+        if (firstPkg) selectPackageCard(firstPkg);
+    }
+
+    function handleFormSubmit(e) {
+        const roomId = document.querySelector('input[name="room_id"]:checked:not(:disabled)');
+        const packageId = document.querySelector('input[name="package_id"]:checked');
+        const checkIn = document.getElementById('check_in').value;
+        const checkOut = document.getElementById('check_out').value;
+        const guestName = document.getElementById('guest_name').value.trim();
+        const guestEmail = document.getElementById('guest_email').value.trim();
+        const guestPhone = document.getElementById('guest_phone').value.trim();
+
+        if (!roomId || !packageId) {
+            e.preventDefault();
+            alert('Please select a room and a food & stay package to continue.');
+            scrollToField(document.querySelector('[data-select-room]'));
+            return false;
+        }
+        if (!checkIn || !checkOut || calcNights(checkIn, checkOut) <= 0) {
+            e.preventDefault();
+            alert('Please select valid check-in and check-out dates.');
+            scrollToField(document.getElementById('check_in'));
+            return false;
+        }
+        if (!isCheckInValid(checkIn)) {
+            e.preventDefault();
+            alert(ADVANCE_BOOKING_MSG);
+            document.getElementById('advanceBookingAlert').classList.remove('d-none');
+            scrollToField(document.getElementById('check_in'));
+            return false;
+        }
+        if (!guestName) {
+            e.preventDefault();
+            alert('Please provide guest name.');
+            scrollToField(document.getElementById('guest_name'));
+            return false;
+        }
+        if (!guestEmail) {
+            e.preventDefault();
+            alert('Please provide guest email.');
+            scrollToField(document.getElementById('guest_email'));
+            return false;
+        }
+        if (!isValidPhone(guestPhone)) {
+            e.preventDefault();
+            alert('Please provide a valid phone number (at least 10 digits).');
+            scrollToField(document.getElementById('guest_phone'));
+            return false;
+        }
+        if (!getSelectedPurpose()) {
+            e.preventDefault();
+            alert('Please select a purpose of stay.');
+            scrollToField(document.querySelector('.purpose-radio'));
+            return false;
+        }
+        if (!validateBookingExtras()) {
+            e.preventDefault();
+            return false;
+        }
+        if (RESORT_FULLY_BOOKED) {
+            e.preventDefault();
+            return false;
+        }
+        const btns = [document.getElementById('bookBtn'), document.getElementById('bookBtnMobile')];
+        btns.forEach(function(btn) {
+            if (btn) {
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Processing...';
+                btn.disabled = true;
+            }
+        });
+    }
+
+    function initBookingPage() {
+        document.querySelectorAll('[data-select-room]').forEach(function(card) {
+            card.addEventListener('click', function() { selectRoomCard(card); });
+        });
+        document.querySelectorAll('.room-radio').forEach(function(radio) {
+            radio.addEventListener('change', function() {
+                if (radio.checked) selectRoomCard(radio.closest('.room-card'));
+            });
+        });
+        document.querySelectorAll('.meal-plan-option[data-select-package]').forEach(function(card) {
+            card.addEventListener('click', function() { selectPackageCard(card); });
+        });
+        document.querySelectorAll('.package-radio').forEach(function(radio) {
+            radio.addEventListener('change', function() {
+                if (radio.checked) selectPackageCard(radio.closest('.meal-plan-option'));
+            });
+        });
+
+        const bookingForm = document.getElementById('bookingForm');
+        if (bookingForm) {
+            bookingForm.addEventListener('change', function(e) {
+                if (e.target && e.target.name === 'additional_services') {
+                    updatePrice();
+                }
+                if (e.target && e.target.name === 'package_id') {
+                    const card = e.target.closest('.meal-plan-option');
+                    if (card) selectPackageCard(card);
+                }
+                if (e.target && e.target.id === 'num_guests') {
+                    updatePrice();
+                }
+            });
+            bookingForm.addEventListener('click', function(e) {
+                if (e.target.closest('.sidebar-service-check')) {
+                    setTimeout(updatePrice, 0);
+                }
+            });
+            bookingForm.addEventListener('submit', handleFormSubmit);
+        }
+
+        document.querySelectorAll('.purpose-radio').forEach(function(r) {
+            r.addEventListener('change', updatePurposePanels);
+        });
+        ['num_guests', 'num_adults', 'num_children', 'friends_num_guests', 'event_attendees'].forEach(function(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', function() {
+                    updateFamilySumHint();
+                    validateCapacity();
+                    updateBookButton();
+                    updatePrice();
+                    if (id === 'num_guests') {
+                        const fg = document.getElementById('friends_num_guests');
+                        const ev = document.getElementById('event_attendees');
+                        if (fg && getSelectedPurpose() === 'Friends Trip') fg.value = el.value;
+                        if (ev && getSelectedPurpose() === 'Event / Function') ev.value = el.value;
+                    }
+                });
+            }
+        });
+
+        const checkInEl = document.getElementById('check_in');
+        const checkOutEl = document.getElementById('check_out');
+        if (checkInEl) {
+            checkInEl.addEventListener('change', function() {
+                if (checkOutEl) {
+                    checkOutEl.min = checkInEl.value;
+                    if (checkOutEl.value && checkOutEl.value <= checkInEl.value) {
+                        const d = checkInEl.value.split('-').map(Number);
+                        const next = new Date(d[0], d[1] - 1, d[2]);
+                        next.setDate(next.getDate() + 1);
+                        checkOutEl.value = formatLocalDate(next);
+                    }
+                }
+                updatePrice();
+            });
+        }
+        if (checkOutEl) {
+            checkOutEl.addEventListener('change', updatePrice);
+            checkOutEl.addEventListener('input', updatePrice);
+        }
+
+        initDefaultDates();
+        autoSelectDefaults();
+        updatePurposePanels();
+        updatePrice();
+        updateBookButton();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initBookingPage);
+    } else {
+        initBookingPage();
+    }
+})();
+</script>
+
+{% endblock %}

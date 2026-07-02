@@ -1,0 +1,77 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">Room Service Request</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="booking_id" class="form-label">Select Your Booking</label>
+                            <select class="form-control" id="booking_id" name="booking_id" required>
+                                <option value="">Choose a booking...</option>
+                                {% for booking in user_bookings %}
+                                <option value="{{ booking[0] }}">Booking #{{ booking[0] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="service_type" class="form-label">Service Type</label>
+                            <select class="form-control" id="service_type" name="service_type" required>
+                                <option value="Food">🍽️ Food</option>
+                                <option value="Cleaning">🧹 Cleaning</option>
+                                <option value="Laundry">👔 Laundry</option>
+                                <option value="Other">❓ Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="instructions" class="form-label">Special Instructions</label>
+                        <textarea class="form-control" id="instructions" name="instructions" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100">Submit Request</button>
+                </form>
+            </div>
+        </div>
+        
+        {% if requests %}
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h4 class="mb-0">Your Requests</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Booking ID</th>
+                                    <th>Service Type</th>
+                                    <th>Instructions</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for request in requests %}
+                                    <tr>
+                                        <td>{{ request[0] }}</td>
+                                        <td>{{ request[1] }}</td>
+                                        <td>{{ request[2] }}</td>
+                                        <td>{{ request[3] }}</td>
+                                        <td><span class="badge bg-secondary">{{ request[4] }}</span></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

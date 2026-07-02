@@ -1,0 +1,102 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<div class="container py-4">
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold text-white mb-3"><i class="fas fa-book-open me-2 text-primary-emerald"></i> User Guide</h1>
+        <p class="lead opacity-75" style="color: var(--text-muted);">Everything you need to search, book, and manage your resort stay — no login required to read this guide.</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="guide-nav d-flex flex-wrap gap-2 justify-content-center mb-5">
+                <a href="#search" class="btn btn-outline-light btn-sm rounded-pill px-3">Search</a>
+                <a href="#budget" class="btn btn-outline-light btn-sm rounded-pill px-3">Budget</a>
+                <a href="#availability" class="btn btn-outline-light btn-sm rounded-pill px-3">Availability</a>
+                <a href="#book" class="btn btn-outline-light btn-sm rounded-pill px-3">Booking</a>
+                <a href="#rules" class="btn btn-outline-light btn-sm rounded-pill px-3">Rules</a>
+                <a href="#cancel" class="btn btn-outline-light btn-sm rounded-pill px-3">Cancellation</a>
+                <a href="#support" class="btn btn-outline-light btn-sm rounded-pill px-3">Support</a>
+            </div>
+
+            <div class="guide-section card border-0 shadow-lg mb-4 p-4 p-md-5" id="search" style="background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 24px;">
+                <h3 class="fw-bold text-white mb-3"><span class="guide-num">1</span> How to Search Resorts</h3>
+                <p class="text-white-50 mb-3">From the home page or the <strong class="text-white">Search</strong> menu, enter a city or region (e.g. Bangalore, Mysore, Mangaluru) and click Search. Results show resort name, location, room type, price per night, availability, and ratings where available.</p>
+                <a href="/search" class="btn btn-primary rounded-pill px-4"><i class="fas fa-search me-2"></i> Go to Search</a>
+            </div>
+
+            <div class="guide-section card border-0 shadow-lg mb-4 p-4 p-md-5" id="budget" style="background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 24px;">
+                <h3 class="fw-bold text-white mb-3"><span class="guide-num">2</span> How to Filter by Budget</h3>
+                <p class="text-white-50 mb-0">Include a price limit in your search query, for example: <code class="text-emerald">Bangalore under 5000</code> or <code class="text-emerald">Mysore below 3000</code>. The system extracts the amount and shows only resorts within that budget. You can also browse all resorts without a filter.</p>
+            </div>
+
+            <div class="guide-section card border-0 shadow-lg mb-4 p-4 p-md-5" id="availability" style="background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 24px;">
+                <h3 class="fw-bold text-white mb-3"><span class="guide-num">3</span> How to Check Availability</h3>
+                <p class="text-white-50 mb-3">Search results and the Resort Details page display live availability such as <strong class="text-white">Available Rooms: 5 of 20</strong>, plus booked room counts. On the booking page, each room category shows its own availability. If no rooms remain, you will see <strong class="text-danger">Fully Booked</strong> and the booking button will be disabled.</p>
+                <a href="/resort_details" class="btn btn-outline-light rounded-pill px-4">View Resort Details</a>
+            </div>
+
+            <div class="guide-section card border-0 shadow-lg mb-4 p-4 p-md-5" id="book" style="background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 24px;">
+                <h3 class="fw-bold text-white mb-3"><span class="guide-num">4</span> How to Book Resorts</h3>
+                <ol class="text-white-50">
+                    <li class="mb-2"><a href="/register" class="text-primary-emerald">Register</a> or <a href="/login" class="text-primary-emerald">log in</a> to your account.</li>
+                    <li class="mb-2">Search for a resort and click <strong class="text-white">Book Now</strong>.</li>
+                    <li class="mb-2">Choose check-in and check-out dates, room type, package, purpose of stay, and guest details.</li>
+                    <li class="mb-2">Optionally select <strong class="text-white">Additional Services</strong> (WiFi, spa, pool, etc.) — the grand total updates automatically.</li>
+                    <li class="mb-2">Click <strong class="text-white">Review Booking Summary</strong>, verify all details on the summary page, then click <strong class="text-white">Confirm Booking</strong> to submit (or Cancel to go back without saving).</li>
+                    <li class="mb-2">An admin will approve your request; you can pay from your booking history once approved.</li>
+                </ol>
+            </div>
+
+            <div class="guide-section card border-0 shadow-lg mb-4 p-4 p-md-5" id="rules" style="background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 24px;">
+                <h3 class="fw-bold text-white mb-3"><span class="guide-num">5</span> Booking Rules</h3>
+                <ul class="text-white-50">
+                    <li class="mb-2"><strong class="text-white">Advance booking:</strong> Check-in must be at least <strong class="text-white">2 days</strong> after the day you book. Example: if today is 10 June, the earliest check-in is 12 June.</li>
+                    <li class="mb-2"><strong class="text-white">Dates:</strong> Check-out must be after check-in.</li>
+                    <li class="mb-2"><strong class="text-white">Availability:</strong> You cannot book when a resort or room is fully booked.</li>
+                    <li class="mb-2"><strong class="text-white">Approval:</strong> Bookings start as Pending until an administrator approves them.</li>
+                </ul>
+            </div>
+
+            <div class="guide-section card border-0 shadow-lg mb-4 p-4 p-md-5" id="cancel" style="background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 24px;">
+                <h3 class="fw-bold text-white mb-3"><span class="guide-num">6</span> Cancellation Information</h3>
+                <p class="text-white-50 mb-3">You may cancel a booking from your <strong class="text-white">Bookings</strong> history while it is still pending or approved, subject to our refund policy. Cancelled bookings are marked as Cancelled in the system. For refund questions, contact support via chat after logging in.</p>
+                {% if session.user_id %}
+                <a href="/booking_history" class="btn btn-outline-light rounded-pill px-4">My Bookings</a>
+                {% endif %}
+            </div>
+
+            <div class="guide-section card border-0 shadow-lg mb-4 p-4 p-md-5" id="support" style="background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 24px;">
+                <h3 class="fw-bold text-white mb-3"><span class="guide-num">7</span> Contact Support</h3>
+                <p class="text-white-50 mb-3">Need help? Log in and use the <strong class="text-white">Chat</strong> feature under More in the navigation menu. You will receive automated guidance for common topics (booking, food orders, cancellations). For urgent matters, call <strong class="text-white">+1-800-RESORT</strong>.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="/chat" class="btn btn-primary rounded-pill px-4"><i class="fas fa-comments me-2"></i> Chat (login required)</a>
+                    <a href="/" class="btn btn-outline-light rounded-pill px-4">Back to Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .guide-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        background: var(--primary-emerald);
+        color: white;
+        border-radius: 50%;
+        font-size: 1rem;
+        margin-right: 0.5rem;
+    }
+    .guide-section code {
+        background: rgba(16, 185, 129, 0.15);
+        padding: 0.15rem 0.4rem;
+        border-radius: 6px;
+    }
+    .text-primary-emerald, .text-emerald { color: var(--primary-emerald) !important; }
+</style>
+
+{% endblock %}

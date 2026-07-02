@@ -1,0 +1,242 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-9">
+        <div class="card mb-4 border-0 shadow-lg" style="background: var(--glass-bg); backdrop-filter: blur(20px);">
+            <div class="card-header border-0 py-4" style="background: rgba(16, 185, 129, 0.1); border-bottom: 1px solid var(--glass-border) !important;">
+                <h3 class="mb-0 fw-bold text-white"><i class="fas fa-lock me-2 text-primary-emerald"></i> Secure Checkout</h3>
+            </div>
+            <div class="card-body">
+                <!-- Booking Summary -->
+                <div class="card mb-4" style="background: rgba(15, 23, 42, 0.4); border: 1px solid var(--glass-border); border-radius: 16px;">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-6 border-end" style="border-color: var(--glass-border) !important;">
+                                <h5 class="fw-bold text-white mb-3"><i class="fas fa-receipt me-2 text-primary-emerald"></i> Booking Summary</h5>
+                                <p class="mb-2 text-white"><span class="opacity-50">Resort:</span> <span class="fw-bold">{{ booking[6] }}</span></p>
+                                <p class="mb-2 text-white"><span class="opacity-50">Check-in:</span> {{ booking[3] }}</p>
+                                <p class="mb-0 text-white"><span class="opacity-50">Check-out:</span> {{ booking[4] }}</p>
+                            </div>
+                            <div class="col-md-6 ps-md-4 mt-3 mt-md-0">
+                                <p class="mb-2 text-white"><span class="opacity-50">Nights:</span> {{ nights }}</p>
+                                <p class="mb-2 text-white"><span class="opacity-50">Room Total:</span> ₹{{ "{:,.2f}".format(room_total) }}</p>
+                                {% if services_total > 0 %}
+                                <p class="mb-2 text-white"><span class="opacity-50">Additional Services:</span> ₹{{ "{:,.2f}".format(services_total) }}</p>
+                                {% endif %}
+                                {% if food_total > 0 %}
+                                <p class="mb-2 text-white"><span class="opacity-50">Food & Services:</span> ₹{{ "{:,.2f}".format(food_total) }}</p>
+                                {% endif %}
+                                
+                                <div class="mt-3">
+                                    <label class="form-label small fw-bold text-white opacity-75">HAVE A COUPON?</label>
+                                    <div class="input-group input-group-sm mb-2 shadow-sm">
+                                        <input type="text" id="couponCode" class="form-control border-0" placeholder="e.g. WELCOME10" style="background: rgba(30, 41, 59, 0.8); color: white;">
+                                        <button class="btn btn-primary fw-bold" type="button" onclick="applyCoupon()">Apply</button>
+                                    </div>
+                                    <div id="couponMessage" class="small mt-1"></div>
+                                </div>
+
+                                <div class="p-3 rounded-3 mt-3" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2);">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h5 class="mb-0 text-white fw-bold">Grand Total: </h5>
+                                        <h4 class="mb-0 fw-bold" id="finalPrice" style="color: var(--primary-emerald);">₹{{ "{:,.2f}".format(total_amount) }}</h4>
+                                    </div>
+                                    <div id="discountInfo" class="small text-end mt-1 text-success d-none">
+                                        - ₹<span id="discountAmount">0</span> (<span id="discountPercent">0</span>% off)
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h5 class="mb-4">Select Payment Method</h5>
+                
+                <!-- Payment Method Tabs -->
+                <div class="payment-methods-container">
+                    <div class="payment-method-tab active" onclick="switchPaymentMode('card')">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Card</span>
+                    </div>
+                    <div class="payment-method-tab" onclick="switchPaymentMode('upi')">
+                        <i class="fas fa-mobile-alt"></i>
+                        <span>UPI / PhonePe</span>
+                    </div>
+                    <div class="payment-method-tab" onclick="switchPaymentMode('scanner')">
+                        <i class="fas fa-qrcode"></i>
+                        <span>Scanner</span>
+                    </div>
+                    <div class="payment-method-tab" onclick="switchPaymentMode('netbanking')">
+                        <i class="fas fa-university"></i>
+                        <span>Net Banking</span>
+                    </div>
+                </div>
+
+                <!-- Payment Forms -->
+                <form id="paymentForm" method="POST">
+                    <input type="hidden" name="booking_id" value="{{ booking[0] }}">
+                    <input type="hidden" name="amount" id="formAmount" value="{{ total_amount }}">
+                    
+                    <!-- Card Mode -->
+                    <div id="cardContent" class="payment-content active">
+                        <div class="mb-3">
+                            <label for="card_name" class="form-label">Card Holder Name</label>
+                            <input type="text" class="form-control" id="card_name" placeholder="John Doe">
+                        </div>
+                        <div class="mb-3">
+                            <label for="card_number" class="form-label">Card Number</label>
+                            <input type="text" class="form-control" id="card_number" maxlength="16" placeholder="xxxx xxxx xxxx xxxx">
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="expiry" class="form-label">Expiry Date</label>
+                                <input type="month" class="form-control" id="expiry">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="cvv" class="form-label">CVV</label>
+                                <input type="password" class="form-control" id="cvv" maxlength="3" placeholder="***">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-lg w-100 mt-3">Pay <span class="dynamicPrice">₹{{ "{:,.2f}".format(total_amount) }}</span> & Confirm</button>
+                    </div>
+
+                    <!-- UPI Mode -->
+                    <div id="upiContent" class="payment-content">
+                        <div class="mb-4">
+                            <h6>Popular UPI Apps</h6>
+                            <div class="d-flex gap-3 mb-4">
+                                <div class="upi-option flex-grow-1">
+                                    <div class="upi-icon" style="background-color: #5f259f; color: white;"><i class="fas fa-p"></i></div>
+                                    <span>PhonePe</span>
+                                </div>
+                                <div class="upi-option flex-grow-1">
+                                    <div class="upi-icon" style="background-color: #00baf2; color: white;"><i class="fab fa-google-pay"></i></div>
+                                    <span>G-Pay</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Enter UPI ID</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" placeholder="user@upi">
+                                <button class="btn btn-outline-primary" type="button">Verify</button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-lg w-100 mt-3">Proceed to Pay <span class="dynamicPrice">₹{{ "{:,.2f}".format(total_amount) }}</span></button>
+                    </div>
+
+                    <!-- Scanner Mode -->
+                    <div id="scannerContent" class="payment-content">
+                        <div class="qr-scanner-wrapper">
+                            <div class="qr-box">
+                                <div class="scan-line"></div>
+                                <div class="scanner-overlay"></div>
+                                <!-- Mock QR Code -->
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=Payment_for_Booking_{{ booking[0] }}" alt="Scan QR">
+                            </div>
+                            <h5>Scan & Pay</h5>
+                            <p class="text-muted small">Scan this QR using any UPI app like PhonePe, GPay, or Paytm</p>
+                            
+                            <div id="scanStatus" class="mt-3">
+                                <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                                <span class="ms-2">Waiting for scan...</span>
+                            </div>
+                        </div>
+                        <button type="button" onclick="simulateScanSuccess()" class="btn btn-outline-success btn-sm d-block mx-auto mt-3">Simulate Successful Scan</button>
+                    </div>
+
+                    <!-- Net Banking Mode -->
+                    <div id="netbankingContent" class="payment-content">
+                        <div class="mb-3">
+                            <label class="form-label">Select Your Bank</label>
+                            <select class="form-select">
+                                <option selected>Choose...</option>
+                                <option>State Bank of India</option>
+                                <option>HDFC Bank</option>
+                                <option>ICICI Bank</option>
+                                <option>Axis Bank</option>
+                                <option>Kotak Mahindra Bank</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-lg w-100 mt-3">Login to NetBanking</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let basePrice = {{ total_amount }};
+
+function applyCoupon() {
+    const code = document.getElementById('couponCode').value;
+    const msg = document.getElementById('couponMessage');
+    const discInfo = document.getElementById('discountInfo');
+    const finalPriceElem = document.getElementById('finalPrice');
+    const formAmount = document.getElementById('formAmount');
+    const dynamicPriceElems = document.querySelectorAll('.dynamicPrice');
+    
+    if (!code) return;
+    
+    let formData = new FormData();
+    formData.append('code', code);
+    formData.append('booking_id', '{{ booking[0] }}');
+
+    fetch('/apply_coupon', {
+        method: 'POST',
+        body: new URLSearchParams(formData)
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            const discountPercent = data.discount;
+            const discountAmount = basePrice * (discountPercent / 100);
+            const finalPrice = basePrice - discountAmount;
+            const formattedPrice = `₹${finalPrice.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            
+            msg.innerHTML = `<span class="text-success"><i class="fas fa-check-circle"></i> Coupon applied!</span>`;
+            discInfo.classList.remove('d-none');
+            document.getElementById('discountAmount').innerText = discountAmount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('discountPercent').innerText = discountPercent;
+            finalPriceElem.innerText = formattedPrice;
+            formAmount.value = finalPrice;
+            
+            dynamicPriceElems.forEach(el => el.innerText = formattedPrice);
+        } else {
+            msg.innerHTML = `<span class="text-danger"><i class="fas fa-times-circle"></i> ${data.message}</span>`;
+            discInfo.classList.add('d-none');
+            const formattedBase = `₹${basePrice.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            finalPriceElem.innerText = formattedBase;
+            formAmount.value = basePrice;
+            dynamicPriceElems.forEach(el => el.innerText = formattedBase);
+        }
+    });
+}
+
+function switchPaymentMode(mode) {
+    // Update tabs
+    document.querySelectorAll('.payment-method-tab').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    event.currentTarget.classList.add('active');
+
+    // Update content
+    document.querySelectorAll('.payment-content').forEach(content => {
+        content.classList.remove('active');
+    });
+    document.getElementById(mode + 'Content').classList.add('active');
+}
+
+function simulateScanSuccess() {
+    const statusDiv = document.getElementById('scanStatus');
+    statusDiv.innerHTML = '<i class="fas fa-check-circle text-success"></i> <span class="text-success fw-bold">Scan Successful! Processing payment...</span>';
+    
+    setTimeout(() => {
+        document.getElementById('paymentForm').submit();
+    }, 2000);
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h2 class="mb-1 text-white fw-bold">Booking #{{ booking[0] }} Details</h2>
+        <p class="text-white opacity-75 mb-0">Reviewing reservation information and status.</p>
+    </div>
+    <a href="/admin_dashboard" class="btn btn-outline-light rounded-pill px-4">
+        <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Main Details -->
+    <div class="col-md-8">
+        <div class="card border-0 mb-4 shadow-lg" style="background: rgba(30, 41, 59, 0.4); backdrop-filter: blur(10px); border: 1px solid var(--glass-border) !important;">
+            <div class="card-header border-bottom py-3" style="background: rgba(13, 148, 136, 0.1);">
+                <h5 class="card-title mb-0 text-white fw-bold"><i class="fas fa-calendar-alt me-2 text-primary-emerald"></i> Stay Information</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-4">
+                    <div class="col-sm-6">
+                        <label class="small text-uppercase fw-bold mb-1" style="color: var(--primary-teal); letter-spacing: 1px;">Check-In</label>
+                        <p class="fs-5 mb-0 text-white">{{ booking[6] }}</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="small text-uppercase fw-bold mb-1" style="color: var(--primary-teal); letter-spacing: 1px;">Check-Out</label>
+                        <p class="fs-5 mb-0 text-white">{{ booking[7] }}</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="small text-uppercase fw-bold mb-1" style="color: var(--primary-teal); letter-spacing: 1px;">Duration</label>
+                        <p class="fs-5 mb-0 text-white">{{ nights }} Nights</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="small text-uppercase fw-bold mb-1" style="color: var(--primary-teal); letter-spacing: 1px;">Status</label>
+                        <div>
+                            <span class="badge rounded-pill px-3 py-2 {% if booking[8] == 'Booked' %}bg-success{% elif booking[8] == 'Cancelled' %}bg-danger{% else %}bg-warning text-dark{% endif %}" style="backdrop-filter: blur(5px);">
+                                {{ booking[8] | upper }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-lg" style="background: rgba(30, 41, 59, 0.4); backdrop-filter: blur(10px); border: 1px solid var(--glass-border) !important;">
+            <div class="card-header border-bottom py-3" style="background: rgba(13, 148, 136, 0.1);">
+                <h5 class="card-title mb-0 text-white fw-bold"><i class="fas fa-hotel me-2 text-primary-emerald"></i> Resort Details</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-4">
+                    <div class="col-sm-6">
+                        <label class="small text-uppercase fw-bold mb-1" style="color: var(--primary-teal); letter-spacing: 1px;">Resort Name</label>
+                        <p class="fs-5 mb-0 text-white">{{ booking[3] }}</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="small text-uppercase fw-bold mb-1" style="color: var(--primary-teal); letter-spacing: 1px;">Location</label>
+                        <p class="fs-5 mb-0 text-white">{{ booking[4] }}</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="small text-uppercase fw-bold mb-1" style="color: var(--primary-teal); letter-spacing: 1px;">Price per Night</label>
+                        <p class="fs-5 mb-0 fw-bold" style="color: var(--primary-emerald);">₹{{ booking[5] }}</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="small text-uppercase fw-bold mb-1" style="color: var(--primary-teal); letter-spacing: 1px;">Selected Package</label>
+                        <p class="fs-5 mb-0 text-white"><i class="fas fa-box-open me-2 text-primary"></i>{{ booking[10] or 'Standard' }}</p>
+                    </div>
+                </div>
+                <hr class="my-4 opacity-25" style="color: var(--glass-border);">
+                <a href="/search?location={{ booking[4] }}" class="btn btn-link p-0 text-decoration-none fw-bold" style="color: #38bdf8;">
+                    View Other Resorts in {{ booking[4] }} <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Info -->
+    <div class="col-md-4">
+        <div class="card border-0 mb-4 shadow-lg" style="background: rgba(30, 41, 59, 0.4); backdrop-filter: blur(10px); border: 1px solid var(--glass-border) !important;">
+            <div class="card-header border-bottom py-3" style="background: rgba(13, 148, 136, 0.1);">
+                <h5 class="card-title mb-0 text-white fw-bold"><i class="fas fa-user-tie me-2 text-primary-emerald"></i> Customer Info</h5>
+            </div>
+            <div class="card-body p-4 text-white">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3 shadow-lg" style="width: 56px; height: 56px; background: linear-gradient(135deg, #3b82f6, #2563eb) !important;">
+                        <i class="fas fa-user fa-lg"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1 fw-bold fs-5">{{ booking[1] }}</h6>
+                        <span class="badge bg-white bg-opacity-10 text-white-50 border border-white border-opacity-10">ID: #{{ booking[1] }}</span>
+                    </div>
+                </div>
+                <div class="p-3 rounded-3" style="background: rgba(15, 23, 42, 0.4); border: 1px solid var(--glass-border);">
+                    <p class="mb-0 small"><i class="fas fa-envelope me-2 text-primary-emerald"></i> {{ booking[2] }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-lg" style="background: rgba(30, 41, 59, 0.4); backdrop-filter: blur(10px); border: 1px solid var(--glass-border) !important;">
+            <div class="card-header border-bottom py-3" style="background: rgba(13, 148, 136, 0.1);">
+                <h5 class="card-title mb-0 text-white fw-bold"><i class="fas fa-receipt me-2 text-primary-emerald"></i> Payment Summary</h5>
+            </div>
+            <div class="card-body p-4 text-white">
+                {% if payment %}
+                    <div class="d-flex justify-content-between mb-3 align-items-center">
+                        <span class="opacity-75 small text-uppercase fw-bold">Amount Paid</span>
+                        <span class="fw-bold fs-5 text-success">₹{{ payment[0] }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3 align-items-center">
+                        <span class="opacity-75 small text-uppercase fw-bold">Status</span>
+                        <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-3 py-2">
+                             <i class="fas fa-check-circle me-1"></i> {{ payment[1] }}
+                        </span>
+                    </div>
+                    <div class="p-3 rounded-3 mt-3" style="background: rgba(15, 23, 42, 0.4); border: 1px solid var(--glass-border);">
+                        <label class="d-block opacity-50 small text-uppercase fw-bold mb-1">Payment ID</label>
+                        <code class="text-primary-emerald fw-bold">#{{ payment[2] }}</code>
+                    </div>
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-exclamation-circle fa-2x text-warning mb-2"></i>
+                        <p class="mb-0 text-warning fw-bold">No Payment Record</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,235 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<div class="container py-4">
+    <!-- Premium Search Header -->
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold text-white mb-3">Find Your Ideal Stay</h1>
+        <p class="lead opacity-75 mb-4" style="color: var(--text-muted);">Explore a curated collection of budget and luxury resorts worldwide</p>
+        
+        <div class="search-container mx-auto" style="max-width: 700px;">
+            <form method="get" class="p-2 rounded-pill shadow-lg d-flex align-items-center" style="background: rgba(30, 41, 59, 0.8); backdrop-filter: blur(15px); border: 1px solid var(--glass-border);">
+                <div class="flex-grow-1 px-3 d-flex align-items-center">
+                    <i class="fas fa-map-marker-alt me-2 text-primary-emerald"></i>
+                    <input type="text" name="location" class="form-control border-0 bg-transparent text-white shadow-none" placeholder="Where are you heading? (Bangalore, Mysore, Dharwad...)" value="{{ search_location }}">
+                </div>
+                <button type="submit" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow">
+                    <i class="fas fa-search me-2"></i> Search
+                </button>
+                {% if search_location %}
+                <a href="/search" class="btn btn-link text-white opacity-50 text-decoration-none px-3">Clear</a>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    <!-- Top Picks for Location -->
+    {% if search_location and (cheapest_in_location or premium_in_location) %}
+    <div class="row g-4 mb-5">
+        <div class="col-12">
+            <h3 class="fw-bold text-white mb-4"><i class="fas fa-award text-warning me-2"></i> Recommended for {{ search_location }}</h3>
+        </div>
+        
+        {% if cheapest_in_location %}
+        {% set r = cheapest_in_location[0] %}
+        <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-lg overflow-hidden" style="background: rgba(16, 185, 129, 0.1); backdrop-filter: blur(10px); border: 1px solid rgba(16, 185, 129, 0.2) !important; border-radius: 20px;">
+                <div class="row g-0 h-100">
+                    <div class="col-4">
+                        <img src="{{ r.image if r.image else 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80' }}" 
+                             class="h-100 w-100" style="object-fit: cover;" alt="Budget Pick">
+                    </div>
+                    <div class="col-8">
+                        <div class="card-body p-4">
+                            <span class="badge rounded-pill bg-success mb-2">Lowest Price</span>
+                            <h5 class="fw-bold text-white mb-1">{{ r.name }}</h5>
+                            <p class="small text-white-50 mb-2"><i class="fas fa-map-marker-alt me-1"></i>{{ r.location }}</p>
+                            <p class="small text-white-50 mb-2">{{ r.room_type }} · {{ r.avail_status }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="h5 fw-bold mb-0 text-white">₹{{ r.room_price }} <small class="fw-normal opacity-50">/ night</small></span>
+                                {% if r.avail_status != 'Fully Booked' %}
+                                <a href="/book/{{ r.id }}" class="btn btn-sm btn-primary rounded-pill px-4">Book Now</a>
+                                {% else %}
+                                <span class="badge bg-danger">Fully Booked</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if premium_in_location %}
+        {% set r = premium_in_location[0] %}
+        <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-lg overflow-hidden" style="background: rgba(56, 189, 248, 0.1); backdrop-filter: blur(10px); border: 1px solid rgba(56, 189, 248, 0.2) !important; border-radius: 20px;">
+                <div class="row g-0 h-100">
+                    <div class="col-4">
+                        <img src="{{ r.image if r.image else 'https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=800&q=80' }}" 
+                             class="h-100 w-100" style="object-fit: cover;" alt="Luxury Pick">
+                    </div>
+                    <div class="col-8">
+                        <div class="card-body p-4">
+                            <span class="badge rounded-pill bg-info mb-2 text-dark">Highest Within Budget</span>
+                            <h5 class="fw-bold text-white mb-1">{{ r.name }}</h5>
+                            <p class="small text-white-50 mb-2"><i class="fas fa-map-marker-alt me-1"></i>{{ r.location }}</p>
+                            <p class="small text-white-50 mb-2">{{ r.room_type }} · {{ r.avail_status }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="h5 fw-bold mb-0 text-white">₹{{ r.room_price }} <small class="fw-normal opacity-50">/ night</small></span>
+                                {% if r.avail_status != 'Fully Booked' %}
+                                <a href="/book/{{ r.id }}" class="btn btn-sm btn-info text-dark rounded-pill px-4 fw-bold">Book Now</a>
+                                {% else %}
+                                <span class="badge bg-danger">Fully Booked</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- All Resorts Section -->
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h2 class="fw-bold text-white mb-1">
+                {% if search_location %}Available Resorts for "{{ search_location }}"{% else %}Discover All Resorts{% endif %}
+            </h2>
+            <p class="opacity-50 mb-0" style="color: var(--text-muted);">{{ resorts|length }} properties found</p>
+        </div>
+    </div>
+
+    {% if resorts %}
+    <!-- Desktop table -->
+    <div class="d-none d-lg-block mb-4">
+        <div class="card border-0 shadow-lg overflow-hidden" style="background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(10px); border: 1px solid var(--glass-border) !important; border-radius: 20px;">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover mb-0 search-results-table">
+                    <thead>
+                        <tr class="text-uppercase small" style="color: var(--text-muted); border-color: var(--glass-border);">
+                            <th class="ps-4 py-3">Resort</th>
+                            <th>Location</th>
+                            <th>Room Type</th>
+                            <th>Price / Night</th>
+                            <th>Availability</th>
+                            <th>Rating</th>
+                            <th class="pe-4 text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in resorts %}
+                        <tr>
+                            <td class="ps-4 py-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="{{ r.image if r.image else 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=200&q=80' }}" alt="{{ r.name }}" class="rounded-3" style="width: 56px; height: 56px; object-fit: cover;">
+                                    <div>
+                                        <div class="fw-bold text-white">{{ r.name }}</div>
+                                        <small class="text-white-50">{{ r.category }} Stay</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="align-middle"><i class="fas fa-map-marker-alt text-primary-emerald me-1"></i>{{ r.location }}</td>
+                            <td class="align-middle">{{ r.room_type }}</td>
+                            <td class="align-middle fw-bold text-white">₹{{ r.room_price }}</td>
+                            <td class="align-middle">
+                                {% if r.avail_status == 'Fully Booked' %}
+                                <span class="badge bg-danger">Fully Booked</span>
+                                {% elif r.avail_status == 'Limited Availability' %}
+                                <span class="badge bg-warning text-dark">{{ r.avail_available }} of {{ r.avail_total }} left</span>
+                                {% else %}
+                                <span class="badge bg-success">{{ r.avail_available }} of {{ r.avail_total }} available</span>
+                                {% endif %}
+                            </td>
+                            <td class="align-middle">
+                                {% if r.rating %}
+                                <span class="text-warning"><i class="fas fa-star"></i> {{ r.rating }}</span>
+                                {% else %}
+                                <span class="text-white-50 small">No ratings yet</span>
+                                {% endif %}
+                            </td>
+                            <td class="pe-4 text-end align-middle">
+                                {% if r.avail_status != 'Fully Booked' %}
+                                <a href="/book/{{ r.id }}" class="btn btn-primary btn-sm rounded-pill px-4 fw-bold">Book Now</a>
+                                {% else %}
+                                <button class="btn btn-secondary btn-sm rounded-pill px-4" disabled>Fully Booked</button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile cards -->
+    <div class="d-lg-none row g-4">
+        {% for r in resorts %}
+        <div class="col-12">
+            <div class="card border-0 shadow-lg overflow-hidden search-result-card" style="background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 20px;">
+                <div class="row g-0">
+                    <div class="col-4">
+                        <img src="{{ r.image if r.image else 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=400&q=80' }}" class="h-100 w-100" style="object-fit: cover; min-height: 160px;" alt="{{ r.name }}">
+                    </div>
+                    <div class="col-8">
+                        <div class="card-body p-3">
+                            <h5 class="fw-bold text-white mb-1">{{ r.name }}</h5>
+                            <p class="small text-white-50 mb-1"><i class="fas fa-map-marker-alt me-1"></i>{{ r.location }}</p>
+                            <div class="row g-1 small mb-2">
+                                <div class="col-6"><span class="text-white-50">Room:</span> <span class="text-white">{{ r.room_type }}</span></div>
+                                <div class="col-6"><span class="text-white-50">Price:</span> <span class="text-white fw-bold">₹{{ r.room_price }}/night</span></div>
+                                <div class="col-6">
+                                    {% if r.avail_status == 'Fully Booked' %}
+                                    <span class="badge bg-danger">Fully Booked</span>
+                                    {% else %}
+                                    <span class="badge bg-success-subtle text-success">{{ r.avail_available }}/{{ r.avail_total }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="col-6">
+                                    {% if r.rating %}<span class="text-warning"><i class="fas fa-star"></i> {{ r.rating }}</span>{% else %}<span class="text-white-50">—</span>{% endif %}
+                                </div>
+                            </div>
+                            {% if r.avail_status != 'Fully Booked' %}
+                            <a href="/book/{{ r.id }}" class="btn btn-primary btn-sm rounded-pill w-100 fw-bold">Book Now</a>
+                            {% else %}
+                            <button class="btn btn-secondary btn-sm rounded-pill w-100" disabled>Fully Booked</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="col-12 text-center py-5">
+        <div class="p-5 rounded-4" style="background: rgba(30, 41, 59, 0.4); border: 1px solid var(--glass-border);">
+            <i class="fas fa-search fa-3x mb-3 text-primary-emerald opacity-50"></i>
+            <h3 class="text-white fw-bold">No Resorts Found</h3>
+            <p class="text-white-50 mb-4">We couldn't find any resorts matching your search criteria. Try a different location or browse all our properties.</p>
+            <a href="/search" class="btn btn-primary rounded-pill px-5 py-3 fw-bold shadow">Show All Resorts</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .search-results-table td, .search-results-table th {
+        vertical-align: middle;
+        border-color: var(--glass-border);
+    }
+    .search-results-table tbody tr:hover {
+        background: rgba(16, 185, 129, 0.08);
+    }
+    .search-result-card {
+        transition: transform 0.2s ease;
+    }
+    .search-result-card:hover {
+        transform: translateY(-4px);
+    }
+</style>
+
+{% endblock %}

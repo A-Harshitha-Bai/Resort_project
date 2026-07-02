@@ -1,0 +1,93 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-9 col-lg-8">
+        <div class="mb-4">
+            <h2 class="fw-bold"><i class="fas fa-shopping-basket me-2"></i>My Order Cart</h2>
+            <p class="text-muted">Review your items and select your room booking to proceed</p>
+        </div>
+
+        {% if cart_items %}
+        <div class="row">
+            <!-- Items List -->
+            <div class="col-md-8">
+                <div class="card border-0 shadow-sm mb-4" style="border-radius: 20px;">
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            {% for item in cart_items %}
+                            <div class="list-group-item p-4 border-0 border-bottom">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="d-flex gap-3 align-items-center">
+                                        <div class="bg-light rounded-3 p-3 text-dark">
+                                            <i class="fas fa-utensils"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="fw-bold mb-0">{{ item.name }}</h6>
+                                            <small class="text-muted">₹{{ item.price }} x {{ item.quantity }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="fw-bold text-dark">₹{{ item.total }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                
+                <a href="/menu" class="btn btn-link text-dark text-decoration-none px-0">
+                    <i class="fas fa-arrow-left me-2"></i>Continue Shopping
+                </a>
+            </div>
+
+            <!-- Summary & Checkout -->
+            <div class="col-md-4">
+                <div class="card border-0 shadow-lg bg-dark text-white p-2" style="border-radius: 25px;">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-4">Total Amount</h5>
+                        <div class="d-flex justify-content-between mb-4 h4 fw-bold">
+                            <span>Payable:</span>
+                            <span class="text-warning">₹{{ total_amount }}</span>
+                        </div>
+                        
+                        <hr class="bg-white opacity-25 mb-4">
+                        
+                        <form action="/place_food_order" method="POST">
+                            <label class="form-label small text-uppercase fw-bold opacity-75">Assign to Booking</label>
+                            <select name="booking_id" class="form-select bg-secondary border-0 text-white mb-4 shadow-none" required>
+                                <option value="" disabled selected>Select Active Booking</option>
+                                {% for b in bookings %}
+                                <option value="{{ b[0] }}">Booking #{{ b[0] }}</option>
+                                {% endfor %}
+                            </select>
+                            
+                            {% if not bookings %}
+                            <div class="alert alert-warning small p-2 mb-3">
+                                <i class="fas fa-exclamation-triangle me-1"></i> You need an <strong>approved booking</strong> to order food items.
+                            </div>
+                            {% endif %}
+                            
+                            <button type="submit" class="btn btn-warning btn-lg w-100 rounded-pill fw-bold py-3 shadow" {% if not bookings %}disabled{% endif %}>
+                                Place Order Now
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <div class="opacity-25 mb-3">
+                <i class="fas fa-shopping-cart fa-5x"></i>
+            </div>
+            <h3>Your cart is empty</h3>
+            <p class="text-muted">Browse our delicious menu and pick something to eat!</p>
+            <a href="/menu" class="btn btn-dark btn-lg rounded-pill px-5 mt-3">Browse Menu</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<div class="row justify-content-center py-5">
+    <div class="col-lg-9">
+        <div class="text-center mb-4">
+            <h1 class="display-6 fw-bold text-white mb-2"><i class="fas fa-clipboard-check me-2 text-primary-emerald"></i> Booking Summary</h1>
+            <p class="text-white-50">Review your details below. Your booking is saved only after you confirm.</p>
+        </div>
+
+        <div class="card border-0 shadow-lg mb-4" style="background: var(--glass-bg); backdrop-filter: blur(20px); border-radius: 24px; border: 1px solid var(--glass-border) !important;">
+            <div class="card-body p-4 p-md-5">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <h5 class="fw-bold text-white mb-3 border-bottom border-secondary pb-2">Stay Details</h5>
+                        <dl class="row mb-0 text-white summary-dl">
+                            <dt class="col-5 opacity-50">Resort Name</dt>
+                            <dd class="col-7 fw-bold">{{ pending.resort_name }}</dd>
+                            <dt class="col-5 opacity-50">Location</dt>
+                            <dd class="col-7">{{ pending.location }}</dd>
+                            <dt class="col-5 opacity-50">Room Type</dt>
+                            <dd class="col-7">{{ pending.room_type }} <small class="opacity-50">(max {{ pending.room_capacity }} guests)</small></dd>
+                            <dt class="col-5 opacity-50">Purpose of Stay</dt>
+                            <dd class="col-7">{{ pending.purpose_of_stay }}</dd>
+                            <dt class="col-5 opacity-50">Check-In</dt>
+                            <dd class="col-7">{{ pending.check_in }}</dd>
+                            <dt class="col-5 opacity-50">Check-Out</dt>
+                            <dd class="col-7">{{ pending.check_out }}</dd>
+                            <dt class="col-5 opacity-50">Duration</dt>
+                            <dd class="col-7">{{ pending.nights }} night{% if pending.nights != 1 %}s{% endif %}</dd>
+                            <dt class="col-5 opacity-50">Food Package</dt>
+                            <dd class="col-7">{{ pending.package_name }}</dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="fw-bold text-white mb-3 border-bottom border-secondary pb-2">Guest Details</h5>
+                        <dl class="row mb-0 text-white summary-dl">
+                            <dt class="col-5 opacity-50">Name</dt>
+                            <dd class="col-7 fw-bold">{{ pending.guest_details.name }}</dd>
+                            <dt class="col-5 opacity-50">Email</dt>
+                            <dd class="col-7">{{ pending.guest_details.email }}</dd>
+                            <dt class="col-5 opacity-50">Phone</dt>
+                            <dd class="col-7">{{ pending.guest_details.phone }}</dd>
+                            <dt class="col-5 opacity-50">Total Guests</dt>
+                            <dd class="col-7">{{ pending.guest_details.num_guests }}</dd>
+                            {% if pending.special_requests %}
+                            <dt class="col-5 opacity-50">Special Requests</dt>
+                            <dd class="col-7">{{ pending.special_requests }}</dd>
+                            {% endif %}
+                        </dl>
+
+                        {% if pending.purpose_details %}
+                        <h6 class="fw-bold text-white mt-4 mb-2 small text-uppercase opacity-75">Purpose Details</h6>
+                        <dl class="row mb-0 text-white summary-dl small">
+                            {% if pending.purpose_of_stay == 'Family Vacation' %}
+                            <dt class="col-6 opacity-50">Adults</dt><dd class="col-6">{{ pending.purpose_details.num_adults }}</dd>
+                            <dt class="col-6 opacity-50">Children</dt><dd class="col-6">{{ pending.purpose_details.num_children }}</dd>
+                            {% elif pending.purpose_of_stay == 'Friends Trip' %}
+                            <dt class="col-6 opacity-50">Group Size</dt><dd class="col-6">{{ pending.purpose_details.friends_num_guests }}</dd>
+                            {% elif pending.purpose_of_stay == 'Business Trip' %}
+                            {% if pending.purpose_details.company_name %}
+                            <dt class="col-6 opacity-50">Company</dt><dd class="col-6">{{ pending.purpose_details.company_name }}</dd>
+                            {% endif %}
+                            {% if pending.purpose_details.business_purpose %}
+                            <dt class="col-6 opacity-50">Purpose</dt><dd class="col-6">{{ pending.purpose_details.business_purpose }}</dd>
+                            {% endif %}
+                            {% elif pending.purpose_of_stay == 'Honeymoon' %}
+                            {% if pending.purpose_details.special_arrangement %}
+                            <dt class="col-6 opacity-50">Arrangements</dt><dd class="col-6">{{ pending.purpose_details.special_arrangement }}</dd>
+                            {% endif %}
+                            {% elif pending.purpose_of_stay == 'Event / Function' %}
+                            <dt class="col-6 opacity-50">Event Type</dt><dd class="col-6">{{ pending.purpose_details.event_type }}</dd>
+                            <dt class="col-6 opacity-50">Attendees</dt><dd class="col-6">{{ pending.purpose_details.num_attendees }}</dd>
+                            {% endif %}
+                        </dl>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <hr class="my-4 opacity-25">
+
+                <h5 class="fw-bold text-white mb-3">Selected Services</h5>
+                {% if pending.selected_service_items %}
+                <ul class="list-group list-group-flush mb-4 rounded-4 overflow-hidden" style="background: rgba(15, 23, 42, 0.4); border: 1px solid var(--glass-border);">
+                    {% for svc in pending.selected_service_items %}
+                    <li class="list-group-item d-flex justify-content-between text-white border-secondary" style="background: transparent;">
+                        <span>{{ svc.label }}</span>
+                        <span class="fw-bold text-emerald">+₹{{ svc.price }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-white-50 mb-4">No additional services selected.</p>
+                {% endif %}
+
+                <div class="p-4 rounded-4" style="background: rgba(15, 23, 42, 0.5); border: 1px solid var(--glass-border);">
+                    <div class="d-flex justify-content-between text-white mb-2">
+                        <span class="opacity-50">Room Cost <small>(room × {{ pending.nights }} nights)</small></span>
+                        <span class="fw-bold">₹{{ "{:,.0f}".format(pending.base_cost) }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-white mb-2">
+                        <span class="opacity-50">Food Package Cost <small>({{ pending.package_name }} × {{ pending.nights }} nights)</small></span>
+                        <span class="fw-bold">₹{{ "{:,.0f}".format(pending.package_charges) }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-white mb-3">
+                        <span class="opacity-50">Additional Services Cost</span>
+                        <span class="fw-bold">₹{{ "{:,.0f}".format(pending.services_cost) }}</span>
+                    </div>
+                    <hr class="opacity-25">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="h5 fw-bold text-white mb-0">Grand Total</span>
+                        <span class="h3 fw-bold mb-0" style="color: var(--primary-emerald);">₹{{ "{:,.0f}".format(pending.grand_total) }}</span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mt-4">
+                    <div class="col-md-6">
+                        <a href="/book/{{ resort_id }}/summary/cancel" class="btn btn-outline-light btn-lg rounded-pill w-100 fw-bold">
+                            <i class="fas fa-times me-2"></i> Cancel Booking
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <form method="POST" action="/book/{{ resort_id }}/summary">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill w-100 fw-bold shadow-lg">
+                                <i class="fas fa-check me-2"></i> Confirm Booking
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p class="text-center small text-white-50">
+            <i class="fas fa-info-circle me-1"></i>
+            By confirming, your request will be submitted for admin approval. Payment can be completed after approval.
+        </p>
+    </div>
+</div>
+
+<style>
+    .summary-dl dt { font-size: 0.85rem; }
+    .summary-dl dd { font-size: 0.95rem; }
+    .text-emerald { color: var(--primary-emerald); }
+</style>
+
+{% endblock %}

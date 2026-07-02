@@ -1,0 +1,11 @@
+Royal Orchid Resort Bangalore - Image URLs:
+1. https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRHDAF7icdNXNGgxlQRaQOpEiKQ4qeoUpH5pNjV7fCy8UqdhnZx9wH3ee8Y&s
+2. https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQaptRovxS_wJ-wA4tLFqD8nvVAE_W9ItMWtLeHWi9urSEuwWi12Bb9YU-o&s
+3. https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRH0yAwqmAo-Vy0fWYnPaGgWR936kIWKjsEubpwnhoM1rHugyy5lz37nWwT&s
+
+Download these images and save as:
+- royal_orchid_resort_1.jpg
+- royal_orchid_resort_2.jpg
+- royal_orchid_resort_3.jpg
+
+Place them in static/images/resorts/ and update the database reference accordingly.

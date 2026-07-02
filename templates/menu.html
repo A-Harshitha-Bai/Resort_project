@@ -1,0 +1,125 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <!-- Menu Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">🍽️ Resort Dining Menu</h2>
+                <p class="text-muted">Freshly prepared meals delivered straight to your room</p>
+            </div>
+            <a href="/cart" class="btn btn-outline-dark btn-lg position-relative shadow-sm rounded-pill px-4">
+                <i class="fas fa-shopping-cart me-2"></i>View Cart
+                {% if session.get('cart') %}
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger shadow">
+                    {{ session.get('cart')|length }}
+                </span>
+                {% endif %}
+            </a>
+        </div>
+
+        <!-- Categories Filters -->
+        <div class="d-flex gap-2 mb-4 overflow-auto pb-2" id="filter-container">
+            <button class="btn btn-dark rounded-pill px-4 filter-btn active" data-filter="all">All Items</button>
+            <button class="btn btn-outline-dark rounded-pill px-4 filter-btn" data-filter="Food">Main Course</button>
+            <button class="btn btn-outline-dark rounded-pill px-4 filter-btn" data-filter="Beverage">Beverages</button>
+        </div>
+
+        <!-- Menu Grid -->
+        <div class="row g-4" id="menu-grid">
+            {% for item in menu_items %}
+            <div class="col-md-6 col-lg-4 menu-item" data-category="{{ item[2] }}">
+                <div class="card h-100 border-0 shadow-sm meal-card" style="border-radius: 20px; overflow: hidden; transition: all 0.3s ease;">
+                    <!-- Price Tag Overlay -->
+                    <div class="position-absolute top-0 end-0 m-3 z-1">
+                        <span class="badge bg-white text-dark shadow-sm px-3 py-2 fw-bold" style="border-radius: 10px;">
+                            ₹{{ item[4] }}
+                        </span>
+                    </div>
+                    
+                    <div class="card-body p-4 pt-5">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge {% if item[2] == 'Food' %}bg-success-subtle text-success{% else %}bg-primary-subtle text-primary{% endif %} mb-3 px-3">
+                                <i class="fas {% if item[2] == 'Food' %}fa-utensils{% else %}fa-wine-glass-alt{% endif %} me-2"></i>{{ item[2] }}
+                            </span>
+                        </div>
+                        
+                        <h5 class="card-title fw-bold mb-2">{{ item[1] }}</h5>
+                        <p class="card-text text-muted small mb-4">Delicious {{ item[1] }} made with fresh ingredients. Perfect for a hearty meal.</p>
+                        
+                        <div class="mt-auto d-flex justify-content-between align-items-center">
+                            <div class="small fw-bold {% if item[3] < 10 %}text-danger{% else %}text-muted{% endif %}">
+                                <i class="fas fa-box me-1"></i> {{ item[3] }} available
+                            </div>
+                            <a href="/add_to_cart/{{ item[0] }}" class="btn btn-dark rounded-pill px-4 shadow-sm add-btn">
+                                <i class="fas fa-plus me-1"></i> Add
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            
+            {% if not menu_items %}
+            <div class="col-12 text-center py-5">
+                <div class="opacity-25 mb-3">
+                    <i class="fas fa-utensils fa-4x"></i>
+                </div>
+                <h4 class="text-muted">No items available in the menu right now.</h4>
+                <p>Please check back later!</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .meal-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important;
+    }
+    .add-btn:hover {
+        background-color: #000;
+        transform: scale(1.05);
+    }
+    .add-btn:active {
+        transform: scale(0.95);
+    }
+    .menu-item.hidden {
+        display: none !important;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const menuItems = document.querySelectorAll('.menu-item');
+
+    filterButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            // Remove active class from all buttons
+            filterButtons.forEach(btn => {
+                btn.classList.remove('btn-dark', 'active');
+                btn.classList.add('btn-outline-dark');
+            });
+
+            // Add active class to clicked button
+            button.classList.add('btn-dark', 'active');
+            button.classList.remove('btn-outline-dark');
+
+            const filterValue = button.getAttribute('data-filter');
+
+            menuItems.forEach(item => {
+                if (filterValue === 'all' || item.getAttribute('data-category') === filterValue) {
+                    item.classList.remove('hidden');
+                } else {
+                    item.classList.add('hidden');
+                }
+            });
+        });
+    });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,13 @@
+Treebo Trend Edge Bangalore - Image URLs:
+1. https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPJUrvmN5uRBaY4wcnKRAZGOwCa0_Po_Y9DQ&s
+2. https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrn0V110ZErZ0mExWwhoYJeKxfTuPu-nnfOA&s
+3. https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ9he-IWbVmNn5qb8bXTlChqwe-3sdrELjDng&s
+4. https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbbt57-Hf6k2A3WxHpo4blAx6QrzD7J-wQ2A&s
+
+Download these images and save as:
+- treebo_trend_edge_1.jpg
+- treebo_trend_edge_2.jpg
+- treebo_trend_edge_3.jpg
+- treebo_trend_edge_4.jpg
+
+Place them in static/images/resorts/ and update the database reference accordingly.

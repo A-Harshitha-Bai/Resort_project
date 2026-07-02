@@ -1,0 +1,68 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<div class="container py-4">
+    <div class="text-center mb-5">
+        <h1 class="display-6 fw-bold text-white mb-2">Resort Details</h1>
+        <p class="lead opacity-75" style="color: var(--text-muted);">Browse our collection and check live room availability</p>
+    </div>
+
+    {% if resorts %}
+    <div class="row g-4">
+        {% for resort in resorts %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-lg resort-card overflow-hidden" style="background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 24px;">
+                <div style="height: 180px; overflow: hidden;">
+                    <img src="{{ resort.image if resort.image else 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80' }}" class="w-100 h-100" style="object-fit: cover;" alt="{{ resort.name }}">
+                </div>
+                <div class="card-body p-4 text-white">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="small text-uppercase fw-bold" style="color: var(--primary-emerald);">{{ resort.category }}</span>
+                        {% if resort.rating %}
+                        <span class="text-warning small"><i class="fas fa-star"></i> {{ resort.rating }}</span>
+                        {% endif %}
+                    </div>
+                    <h5 class="fw-bold mb-2">{{ resort.name }}</h5>
+                    <p class="small text-white-50 mb-3"><i class="fas fa-map-marker-alt me-1 text-primary-emerald"></i>{{ resort.location }}</p>
+                    <p class="small opacity-75 mb-3" style="color: var(--text-muted);">{{ resort.description[:120] }}{% if resort.description|length > 120 %}...{% endif %}</p>
+                    <p class="mb-2"><span class="text-white-50">Starting from</span> <span class="fw-bold">₹{{ resort.price }}</span> <small class="text-white-50">/ night</small></p>
+
+                    <div class="p-3 rounded-4 mb-3" style="background: rgba(15, 23, 42, 0.5); border: 1px solid var(--glass-border);">
+                        <div class="small text-uppercase fw-bold text-white-50 mb-2">Room Availability</div>
+                        {% if resort.fully_booked %}
+                        <div class="fw-bold text-danger"><i class="fas fa-ban me-1"></i> Fully Booked</div>
+                        <div class="small text-white-50 mt-1">Total Rooms: {{ resort.availability.total }} · Booked: {{ resort.availability.booked }}</div>
+                        {% else %}
+                        <div class="fw-bold text-success">Available Rooms: {{ resort.availability.available }} of {{ resort.availability.total }}</div>
+                        <div class="small text-white-50 mt-1">Booked Rooms: {{ resort.availability.booked }}</div>
+                        {% endif %}
+                    </div>
+
+                    {% if resort.fully_booked %}
+                    <button class="btn btn-secondary w-100 rounded-pill py-2 fw-bold" disabled>Fully Booked</button>
+                    {% else %}
+                    <a href="/book/{{ resort.id }}" class="btn btn-primary w-100 rounded-pill py-2 fw-bold">Check Availability & Book</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-warning border-0 rounded-4 text-center py-5" style="background: rgba(30, 41, 59, 0.4); border: 1px solid var(--glass-border) !important;">
+        <h4 class="text-white">No resorts available right now.</h4>
+        <p class="text-white-50 mb-0">Please check back later or contact our support.</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .resort-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .resort-card:hover {
+        transform: translateY(-6px);
+    }
+</style>
+
+{% endblock %}

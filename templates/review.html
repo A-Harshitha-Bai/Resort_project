@@ -1,0 +1,122 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<div class="container py-4">
+    <!-- Header & Stats Summary -->
+    <div class="row mb-5 align-items-center">
+        <div class="col-md-6">
+            <h1 class="display-5 fw-bold text-white mb-2">Guest Experiences</h1>
+            <p class="lead opacity-75" style="color: var(--text-muted);">Real stories from our valued visitors</p>
+        </div>
+        <div class="col-md-6 text-md-end">
+            <button class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow" data-bs-toggle="collapse" data-bs-target="#reviewForm">
+                <i class="fas fa-pen me-2"></i> Write a Review
+            </button>
+        </div>
+    </div>
+
+    <!-- Review Submission Form (Collapsed by default) -->
+    <div class="collapse mb-5" id="reviewForm">
+        <div class="card border-0 shadow-lg" style="background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(15px); border: 1px solid var(--glass-border); border-radius: 24px;">
+            <div class="card-body p-4 p-md-5">
+                <h3 class="fw-bold text-white mb-4">Share Your Experience</h3>
+                <form method="POST">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label text-white opacity-75 small fw-bold text-uppercase">Select Resort</label>
+                            <select class="form-select border-0 py-3 shadow-none text-white" name="resort_id" required style="background: rgba(15, 23, 42, 0.5); border-radius: 12px;">
+                                <option value="" disabled selected>Which resort did you visit?</option>
+                                {% for r in resorts %}
+                                    <option value="{{ r[0] }}">{{ r[1] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white opacity-75 small fw-bold text-uppercase">Rating</label>
+                            <div class="rating-input d-flex gap-2">
+                                <select class="form-select border-0 py-3 shadow-none text-white" name="rating" required style="background: rgba(15, 23, 42, 0.5); border-radius: 12px;">
+                                    <option value="5">⭐⭐⭐⭐⭐ (Excellent)</option>
+                                    <option value="4">⭐⭐⭐⭐ (Great)</option>
+                                    <option value="3">⭐⭐⭐ (Good)</option>
+                                    <option value="2">⭐⭐ (Fair)</option>
+                                    <option value="1">⭐ (Poor)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-white opacity-75 small fw-bold text-uppercase">Your Review</label>
+                            <textarea class="form-control border-0 py-3 shadow-none text-white" name="comment" rows="4" placeholder="Tell us about your stay, the service, and the amenities..." required style="background: rgba(15, 23, 42, 0.5); border-radius: 12px;"></textarea>
+                        </div>
+                        <div class="col-12 text-end">
+                            <button type="submit" class="btn btn-primary rounded-pill px-5 py-3 fw-bold shadow-lg">Submit My Review</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviews Grid -->
+    <div class="row g-4">
+        {% if reviews %}
+            {% for review in reviews %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 border-0 shadow-sm review-card" style="background: rgba(30, 41, 59, 0.4); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 20px; transition: all 0.3s ease;">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-circle me-3 d-flex align-items-center justify-content-center fw-bold text-white shadow-sm" style="width: 45px; height: 45px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-emerald), var(--primary-teal)); font-size: 1.1rem;">
+                                    {{ review[3][0]|upper }}
+                                </div>
+                                <div>
+                                    <h6 class="mb-0 fw-bold text-white">{{ review[3] }}</h6>
+                                    <small class="opacity-50" style="color: var(--text-muted);">Recent Guest</small>
+                                </div>
+                            </div>
+                            <div class="rating-badge px-2 py-1 rounded-pill small fw-bold" style="background: rgba(250, 204, 21, 0.1); color: #facc15;">
+                                {{ review[0] }} <i class="fas fa-star ms-1"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="resort-tag mb-3">
+                            <span class="badge rounded-pill px-3 py-1 fw-medium" style="background: rgba(16, 185, 129, 0.15); color: var(--primary-emerald); border: 1px solid rgba(16, 185, 129, 0.2);">
+                                <i class="fas fa-hotel me-1 small"></i> {{ review[2] }}
+                            </span>
+                        </div>
+
+                        <p class="card-text opacity-75 lh-base" style="color: var(--text-muted); font-style: italic;">
+                            "{{ review[1] }}"
+                        </p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12 text-center py-5">
+                <div class="opacity-25 mb-3">
+                    <i class="fas fa-comment-slash fa-4x text-white"></i>
+                </div>
+                <h4 class="text-white opacity-50">No reviews yet. Be the first to share!</h4>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .review-card:hover {
+        transform: translateY(-5px);
+        background: rgba(30, 41, 59, 0.6) !important;
+        border-color: rgba(16, 185, 129, 0.4) !important;
+        box-shadow: 0 15px 30px rgba(0,0,0,0.2) !important;
+    }
+    .form-select option {
+        background: #1e293b;
+        color: white;
+    }
+</style>
+
+{% endblock %}
+
+<div class="mt-4">
+    <a href="/search" class="btn btn-secondary">Back to Resorts</a>
+</div>

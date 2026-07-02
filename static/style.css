@@ -1,0 +1,471 @@
+:root {
+    --primary-teal: #0d9488;
+    --primary-emerald: #10b981;
+    --dark-slate: #0f172a;
+    --light-slate: #1e293b;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --glass-bg: rgba(30, 41, 59, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.1);
+}
+
+body.modern-theme {
+    font-family: 'Inter', sans-serif;
+    background: var(--dark-slate);
+    background-image: 
+        radial-gradient(circle at 15% 50%, rgba(13, 148, 136, 0.15), transparent 25%),
+        radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.15), transparent 25%);
+    color: var(--text-main);
+    min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6, .navbar-brand {
+    font-family: 'Outfit', sans-serif;
+}
+
+.glass-navbar {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--glass-border);
+    padding: 15px 0;
+    z-index: 9999;
+}
+
+.glass-navbar .navbar-brand {
+    font-weight: 700;
+    font-size: 1.5rem;
+    background: linear-gradient(to right, var(--primary-emerald), #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    transition: all 0.3s ease;
+}
+
+.glass-navbar .navbar-brand img {
+    transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.glass-navbar .navbar-brand:hover img {
+    transform: rotate(360deg) scale(1.1);
+}
+
+.glass-navbar .navbar-nav {
+    align-items: center;
+}
+
+.glass-navbar .nav-link {
+    color: var(--text-main) !important;
+    font-weight: 500;
+    transition: color 0.3s ease;
+    display: flex;
+    align-items: center;
+}
+
+.glass-navbar .nav-link:hover {
+    color: var(--primary-emerald) !important;
+}
+
+.card {
+    background: var(--light-slate);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    color: var(--text-main);
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    border-color: rgba(16, 185, 129, 0.3);
+}
+
+/* Ensure text inside cards is visible in dark mode */
+.card p {
+    color: var(--text-muted) !important;
+}
+.card h1, .card h2, .card h3, .card h4, .card h5 {
+    color: var(--text-main) !important;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-teal), var(--primary-emerald));
+    border: none;
+    border-radius: 30px;
+    padding: 12px 32px;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, var(--primary-emerald), #34d399);
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+}
+
+.btn-outline-dark {
+    border-color: var(--primary-emerald);
+    color: var(--primary-emerald);
+    background: transparent;
+}
+
+.btn-outline-dark:hover {
+    background: var(--primary-emerald);
+    color: white;
+    border-color: var(--primary-emerald);
+}
+
+.btn-dark {
+    background: var(--light-slate);
+    border: 1px solid var(--glass-border);
+}
+
+.btn-dark:hover {
+    background: var(--primary-teal);
+    border-color: var(--primary-teal);
+}
+
+.form-control, .form-select {
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 14px 20px;
+    background: rgba(30, 41, 59, 0.8) !important;
+    color: #ffffff !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.form-control::placeholder {
+    color: rgba(255, 255, 255, 0.4) !important;
+}
+
+.form-control:focus, .form-select:focus {
+    background: rgba(15, 23, 42, 0.8);
+    border-color: var(--primary-emerald);
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    color: var(--text-main);
+}
+
+.form-control::placeholder {
+    color: var(--text-muted);
+}
+
+.table {
+    background: var(--light-slate);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    color: var(--text-main);
+}
+
+.table thead th {
+    background: rgba(13, 148, 136, 0.2);
+    color: var(--primary-emerald);
+    border: none;
+    padding: 15px;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+}
+
+.table tbody td {
+    border-bottom: 1px solid var(--glass-border);
+    padding: 15px;
+    color: var(--text-main);
+    background: transparent;
+}
+
+.alert {
+    border-radius: 10px;
+    border: none;
+}
+
+.resort-card {
+    margin-bottom: 20px;
+}
+
+.resort-card .card-body {
+    padding: 20px;
+}
+
+.resort-card h5 {
+    color: #333;
+    font-weight: bold;
+}
+
+.resort-card p {
+    color: #666;
+}
+
+.hero-section {
+    background: url('https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80') center/cover;
+    color: white;
+    padding: 100px 0;
+    text-align: center;
+    border-radius: 15px;
+    margin-bottom: 30px;
+}
+
+.hero-section h1 {
+    font-size: 3rem;
+    font-weight: bold;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+.hero-section p {
+    font-size: 1.2rem;
+    margin-bottom: 30px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+/* Payment Methods Styles */
+.payment-methods-container {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+    overflow-x: auto;
+    padding-bottom: 5px;
+}
+
+.payment-method-tab {
+    flex: 1;
+    min-width: 120px;
+    padding: 15px;
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: rgba(30, 41, 59, 0.5);
+    color: var(--text-main);
+}
+
+.payment-method-tab:hover {
+    border-color: var(--primary-emerald);
+    background: rgba(16, 185, 129, 0.1);
+    transform: translateY(-2px);
+}
+
+.payment-method-tab.active {
+    border-color: var(--primary-emerald);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(13, 148, 136, 0.2) 100%);
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+}
+
+.payment-method-tab i {
+    font-size: 1.5rem;
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text-muted);
+}
+
+.payment-method-tab.active i {
+    color: var(--primary-emerald);
+}
+
+.payment-content {
+    display: none;
+    animation: slideUp 0.4s ease-out;
+}
+
+.payment-content.active {
+    display: block;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Scanner Styles */
+.qr-scanner-wrapper {
+    text-align: center;
+    padding: 30px;
+    background: rgba(15, 23, 42, 0.5);
+    border-radius: 20px;
+    border: 2px dashed var(--glass-border);
+    position: relative;
+    max-width: 400px;
+    margin: 0 auto;
+    color: var(--text-main);
+}
+
+.qr-box {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin: 0 auto 20px;
+    padding: 10px;
+    background: white;
+    border-radius: 10px;
+}
+
+.qr-box img {
+    width: 100%;
+    height: 100%;
+}
+
+.scan-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: #00d2ff;
+    box-shadow: 0 0 10px #00d2ff;
+    animation: scan 2s linear infinite;
+    z-index: 2;
+}
+
+@keyframes scan {
+    0% { top: 0; }
+    50% { top: 100%; }
+    100% { top: 0; }
+}
+
+.scanner-overlay {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    border: 2px solid rgba(0, 210, 255, 0.3);
+    border-radius: 5px;
+    pointer-events: none;
+}
+
+/* UPI/PhonePe Styles */
+.upi-option {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: rgba(30, 41, 59, 0.3);
+    color: var(--text-main);
+}
+
+.upi-option:hover {
+    border-color: var(--primary-emerald);
+    background: rgba(16, 185, 129, 0.1);
+}
+
+.upi-icon {
+    width: 40px;
+    height: 40px;
+    margin-right: 15px;
+    background: #eee;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+/* Enhanced Navigation Buttons */
+.nav-btn {
+    padding: 8px 16px !important;
+    margin: 0 4px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.3px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    white-space: nowrap;
+    height: 40px;
+}
+
+.nav-btn i {
+    font-size: 0.9rem;
+    transition: transform 0.3s ease;
+}
+
+.nav-btn:hover {
+    transform: translateY(-2px);
+}
+
+.nav-btn:hover i {
+    transform: scale(1.2);
+}
+
+/* Specific Nav Button Themes */
+.nav-dashboard, .nav-admin-dash {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--primary-emerald) !important;
+    border-color: rgba(16, 185, 129, 0.2);
+}
+
+.nav-search, .nav-analytics {
+    background: rgba(59, 130, 246, 0.1);
+    color: #60a5fa !important;
+    border-color: rgba(59, 130, 246, 0.2);
+}
+
+.nav-history, .nav-orders {
+    background: rgba(245, 158, 11, 0.1);
+    color: #fbbf24 !important;
+    border-color: rgba(245, 158, 11, 0.2);
+}
+
+.nav-profile, .nav-inventory-link {
+    background: rgba(168, 85, 247, 0.1);
+    color: #a855f7 !important;
+    border-color: rgba(168, 85, 247, 0.2);
+}
+
+.nav-chat-user, .nav-chat-admin {
+    background: rgba(236, 72, 153, 0.1);
+    color: #f472b6 !important;
+    border-color: rgba(236, 72, 153, 0.2);
+}
+
+.nav-menu, .nav-review {
+    background: rgba(20, 184, 166, 0.1);
+    color: #2dd4bf !important;
+    border-color: rgba(20, 184, 166, 0.2);
+}
+
+.nav-logout, .nav-logout-admin {
+    background: rgba(239, 68, 68, 0.1);
+    color: #f87171 !important;
+    border-color: rgba(239, 68, 68, 0.2);
+}
+
+.nav-btn:hover {
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    filter: brightness(1.2);
+}
+
+.nav-login {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: var(--primary-emerald) !important;
+}
+
+.nav-register {
+    background: linear-gradient(135deg, var(--primary-teal), var(--primary-emerald));
+    color: white !important;
+}
+
+.nav-admin {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white !important;
+}

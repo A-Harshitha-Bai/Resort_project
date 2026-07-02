@@ -1,0 +1,129 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<div class="row mb-5 align-items-center">
+    <div class="col">
+        <h2 class="fw-bold mb-1">My Bookings</h2>
+        <p class="text-muted mb-0">Manage your reservations, view receipts, and order services.</p>
+    </div>
+    <div class="col-auto">
+        <a href="/search" class="btn btn-dark rounded-pill px-4"><i class="fas fa-plus me-2"></i>New Booking</a>
+    </div>
+</div>
+
+{% if bookings %}
+    <div class="card border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Booking ID</th>
+                        <th>Resort & Room</th>
+                        <th>Stay Duration</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in bookings %}
+                        <tr class="booking-row">
+                            <td class="ps-4">
+                                <span class="fw-bold">#{{ b[0] }}</span>
+                            </td>
+                            <td>
+                                <div class="fw-bold text-dark">{{ b[1] }}</div>
+                                <div class="small text-secondary mb-1"><i class="fas fa-door-open me-1"></i> {{ b[2] }}</div>
+                                <div class="small"><span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25"><i class="fas fa-box-open me-1"></i> {{ b[7] or 'Standard' }}</span></div>
+                            </td>
+                            <td>
+                                <div class="small fw-bold">{{ b[3] }} to {{ b[4] }}</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">Duration tracked by resort system</div>
+                            </td>
+                            <td>
+                                {% if b[5] == 'Approved' %}
+                                    <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2 border border-success">Approved</span>
+                                {% elif b[5] == 'Pending' %}
+                                    <span class="badge rounded-pill bg-warning-subtle text-warning px-3 py-2 border border-warning">Pending Review</span>
+                                {% elif b[5] == 'Cancelled' or b[5] == 'Rejected' %}
+                                    <span class="badge rounded-pill bg-danger-subtle text-danger px-3 py-2 border border-danger">{{ b[5] }}</span>
+                                {% else %}
+                                    <span class="badge rounded-pill bg-secondary px-3 py-2">{{ b[5] }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="d-flex justify-content-end gap-2">
+                                    {% if b[5] == 'Approved' %}
+                                        {% if b[9] == 'Paid' %}
+                                            <button class="btn btn-primary rounded-pill px-3 btn-sm fw-bold" disabled>
+                                                <i class="fas fa-check-circle me-1"></i> Paid
+                                            </button>
+                                        {% else %}
+                                            <a href="/payment/{{ b[0] }}" class="btn btn-success rounded-pill px-3 shadow-sm btn-sm fw-bold">Pay Now</a>
+                                        {% endif %}
+                                    {% endif %}
+                                    
+                                    {% if b[5] != 'Cancelled' and b[5] != 'Rejected' %}
+                                        <a href="/invoice/{{ b[0] }}" class="btn btn-outline-dark rounded-pill px-3 btn-sm" title="View Invoice">
+                                            <i class="fas fa-file-invoice me-1"></i> Bill
+                                        </a>
+                                    {% endif %}
+
+                                    {% if b[5] == 'Pending' or b[5] == 'Approved' %}
+                                        <a href="/cancel_booking/{{ b[0] }}" class="btn btn-outline-danger rounded-pill px-3 btn-sm" onclick="return confirm('Do you really want to cancel this booking?')" title="Cancel Booking">
+                                            Cancel
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="row justify-content-center py-5">
+        <div class="col-md-6 text-center">
+            <div class="display-1 text-muted opacity-25 mb-4">
+                <i class="fas fa-calendar-times"></i>
+            </div>
+            <h3 class="fw-bold">No Bookings Yet</h3>
+            <p class="text-muted">You haven't made any reservations yet. Start exploring our beautiful resorts today!</p>
+            <a href="/search" class="btn btn-dark btn-lg rounded-pill px-5 mt-3 shadow">Discover Resorts</a>
+        </div>
+    </div>
+{% endif %}
+
+<style>
+    .table {
+        background: transparent !important;
+    }
+    .table thead th {
+        background: rgba(16, 185, 129, 0.1) !important;
+        border-bottom: 1px solid var(--glass-border) !important;
+        color: var(--primary-emerald) !important;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+    }
+    .booking-row {
+        transition: all 0.3s ease;
+        border-bottom: 1px solid var(--glass-border) !important;
+    }
+    .booking-row:hover {
+        background: rgba(255, 255, 255, 0.03) !important;
+        transform: scale(1.005);
+    }
+    .booking-row td {
+        padding: 20px 15px !important;
+        color: var(--text-main) !important;
+    }
+    .badge {
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+    .text-dark { color: white !important; }
+    .text-secondary, .text-muted { color: var(--text-muted) !important; }
+</style>
+
+{% endblock %}

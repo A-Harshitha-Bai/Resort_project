@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice #{{ booking[0] }} - Resort Booking</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @media print {
+            .no-print { display: none; }
+            body { background: white !important; }
+            .card { border: none !important; box-shadow: none !important; }
+        }
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .invoice-box { max-width: 900px; margin: 30px auto; background: white; padding: 40px; border-radius: 15px; box-shadow: 0 0 20px rgba(0,0,0,0.1); }
+        .header { border-bottom: 2px solid #eee; padding-bottom: 20px; margin-bottom: 30px; }
+        .company-logo { font-size: 28px; font-weight: bold; color: #0d6efd; }
+        .table thead th { background-color: #f8f9fa; border-bottom: 2px solid #dee2e6; }
+        .section-title { font-weight: bold; text-transform: uppercase; font-size: 14px; color: #888; margin-bottom: 15px; margin-top: 30px; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+<div class="container no-print mt-4 text-end">
+    <button class="btn btn-primary" onclick="window.print()"><i class="fas fa-print me-2"></i>Print Invoice</button>
+    <a href="/dashboard" class="btn btn-outline-secondary ms-2">Back to Dashboard</a>
+</div>
+
+<div class="invoice-box">
+    <div class="header d-flex justify-content-between align-items-center">
+        <div>
+            <div class="company-logo">🏖️ Resort Booking System</div>
+            <div class="text-muted">High-End Vacation Management</div>
+        </div>
+        <div class="text-end">
+            <h2 class="mb-0">INVOICE</h2>
+            <div class="text-muted">#INV-{{ booking[0] }}</div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-6">
+            <div class="section-title">Bill To</div>
+            <h5 class="fw-bold mb-1">{{ booking[1] }}</h5>
+            <div class="text-muted">{{ booking[2] }}</div>
+        </div>
+        <div class="col-3">
+            <div class="section-title">Invoice Date</div>
+            <div class="fw-bold">{{ booking[6].strftime('%d %b, %Y') }}</div>
+        </div>
+        <div class="col-3">
+            <div class="section-title">Booking Status</div>
+            <div class="badge rounded-pill bg-success px-3">{{ booking[8] }}</div>
+        </div>
+    </div>
+
+    <div class="section-title">Booking Details</div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th class="text-center">Rate</th>
+                <th class="text-center">Nights</th>
+                <th class="text-end">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <div class="fw-bold">{{ booking[3] }}</div>
+                    <div class="small text-muted">{{ booking[12] }} ({{ booking[4] }})</div>
+                    <div class="small text-muted">{{ booking[6].strftime('%d %b') }} to {{ booking[7].strftime('%d %b, %Y') }}</div>
+                </td>
+                <td class="text-center">₹{{ "{:,.2f}".format(booking[5]) }}</td>
+                <td class="text-center">{{ nights }}</td>
+                <td class="text-end">₹{{ "{:,.2f}".format(room_total) }}</td>
+            </tr>
+            {% if package_total > 0 %}
+            <tr class="table-light">
+                <td>
+                    <div class="fw-bold"><i class="fas fa-box-open me-2 text-primary"></i>{{ package_name }} Package</div>
+                    <div class="small text-muted">Integrated meals and services</div>
+                </td>
+                <td class="text-center">₹{{ "{:,.2f}".format(package_total / nights) }}</td>
+                <td class="text-center">{{ nights }}</td>
+                <td class="text-end">₹{{ "{:,.2f}".format(package_total) }}</td>
+            </tr>
+            {% else %}
+            <tr class="table-light">
+                <td>
+                    <div class="fw-bold"><i class="fas fa-box-open me-2 text-secondary"></i>Standard Stay Package</div>
+                    <div class="small text-muted">Basic room service only</div>
+                </td>
+                <td class="text-center">₹0.00</td>
+                <td class="text-center">{{ nights }}</td>
+                <td class="text-end">₹0.00</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    {% if food_orders %}
+    <div class="section-title">Food & Services</div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th class="text-end">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fo in food_orders %}
+            <tr>
+                <td>Order #{{ fo[0] }}</td>
+                <td>{{ fo[3].strftime('%d %b, %Y') if fo[3] else 'N/A' }}</td>
+                <td>{{ fo[2] }}</td>
+                <td class="text-end">₹{{ "{:,.2f}".format(fo[1]) }}</td>
+            </tr>
+            {% endfor %}
+            <tr class="table-light fw-bold">
+                <td colspan="3" class="text-end">Service Total</td>
+                <td class="text-end">₹{{ "{:,.2f}".format(food_total) }}</td>
+            </tr>
+        </tbody>
+    </table>
+    {% endif %}
+
+    {% if services_total > 0 %}
+    <div class="section-title">Additional Services (Stay)</div>
+    <table class="table">
+        <tbody>
+            <tr class="fw-bold">
+                <td>Additional Services Total</td>
+                <td class="text-end">₹{{ "{:,.2f}".format(services_total) }}</td>
+            </tr>
+        </tbody>
+    </table>
+    {% endif %}
+
+    <div class="row justify-content-end mt-4">
+        <div class="col-5">
+            <table class="table table-borderless">
+                <tr>
+                    <td>Subtotal</td>
+                    <td class="text-end">₹{{ "{:,.2f}".format(grand_total) }}</td>
+                </tr>
+                <tr>
+                    <td>Tax (0%)</td>
+                    <td class="text-end">₹0.00</td>
+                </tr>
+                <tr class="h4 fw-bold border-top">
+                    <td>Grand Total</td>
+                    <td class="text-end">₹{{ "{:,.2f}".format(grand_total) }}</td>
+                </tr>
+                <tr>
+                    <td class="text-success fw-bold">Amount Paid</td>
+                    <td class="text-end text-success fw-bold">₹{{ "{:,.2f}".format(paid_amount) }}</td>
+                </tr>
+                <tr class="h5 fw-bold bg-light">
+                    <td>Balance Due</td>
+                    <td class="text-end">₹{{ "{:,.2f}".format(balance) }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="mt-5 pt-4 border-top text-center text-muted small">
+        <p>Thank you for choosing Resort Booking System. If you have any questions about this invoice, please contact our support team.</p>
+        <div class="fw-bold">www.resortbooking.com</div>
+    </div>
+</div>
+
+</body>
+</html>

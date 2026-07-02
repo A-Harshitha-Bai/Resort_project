@@ -1,0 +1,145 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="row mb-4 align-items-center">
+    <div class="col">
+        <h2 class="fw-bold mb-0">📊 Performance Analytics</h2>
+        <p class="text-muted">Real-time business insights and resort metrics</p>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-dark rounded-pill px-4" onclick="window.print()"><i class="fas fa-file-pdf me-2"></i>Export Report</button>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Revenue Chart -->
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 20px;">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-4">Monthly Revenue Trends</h5>
+                <div style="height: 300px; position: relative;">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Status -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 20px;">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-4">Booking Distribution</h5>
+                <div style="height: 300px; position: relative;">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popular Resorts -->
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 20px;">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-4">Most Booked Resorts</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <tbody>
+                            {% for resort in popular_resorts %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ resort[0] }}</div>
+                                </td>
+                                <td class="text-end">
+                                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3">{{ resort[1] }} bookings</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Low Stock Alert -->
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100 border-start border-4 border-warning" style="border-radius: 20px;">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold mb-0">Inventory Alerts</h5>
+                    <a href="/inventory" class="btn btn-sm btn-outline-warning rounded-pill">Manage</a>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for item in low_stock %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-3 border-0 border-bottom">
+                        <div>
+                            <div class="fw-bold">{{ item[0] }}</div>
+                            <small class="text-muted">Critically low stock</small>
+                        </div>
+                        <span class="badge bg-danger rounded-pill px-3">{{ item[1] }} left</span>
+                    </div>
+                    {% endfor %}
+                    {% if not low_stock %}
+                    <div class="text-center py-4 text-muted">All inventory levels are healthy.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Revenue Chart
+    const revCtx = document.getElementById('revenueChart').getContext('2d');
+    new Chart(revCtx, {
+        type: 'line',
+        data: {
+            labels: {{ revenue_data|map(attribute='month')|list|tojson }},
+            datasets: [{
+                label: 'Revenue (₹)',
+                data: {{ revenue_data|map(attribute='revenue')|list|tojson }},
+                borderColor: '#0d6efd',
+                backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 5,
+                pointHoverRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, grid: { display: false } }, x: { grid: { display: false } } }
+        }
+    });
+
+    // Status Chart
+    const statusCtx = document.getElementById('statusChart').getContext('2d');
+    new Chart(statusCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ status_breakdown|map(attribute='status')|list|tojson }},
+            datasets: [{
+                data: {{ status_breakdown|map(attribute='count')|list|tojson }},
+                backgroundColor: ['#ffc107', '#198754', '#dc3545', '#6c757d'],
+                borderWidth: 0,
+                cutout: '70%'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20 } }
+            }
+        }
+    });
+</script>
+
+<div class="py-5"></div>
+
+{% endblock %}

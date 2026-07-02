@@ -1,0 +1,9 @@
+Wonderla Resort Bangalore - Image URLs:
+1. https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyYJuhRSc3ojbm29PhNPnbPipunhEHbN5YalwVKEJMk1cIytqWfIsmzaet&s
+2. https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFlU-CSc7eUYvcPbnEOWRMX457d4A3NvcuKG1VYULztyhIXYCuEnidaSMO&s
+
+Download these images and save as:
+- wonderla_resort_1.jpg
+- wonderla_resort_2.jpg
+
+Place them in static/images/resorts/ and update the database reference accordingly.

@@ -1,0 +1,7 @@
+Holiday Village Budget Stay Bangalore - Image URLs:
+1. https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6BlDFvWJ37cMnM7OQ4BWfc-cSS8acRoH-cpJR4J9Kas7Ma8pCzoaPQ6Ke&s
+
+Download this image and save as:
+- holiday_village_budget_stay_1.jpg
+
+Place it in static/images/resorts/ and update the database reference accordingly.

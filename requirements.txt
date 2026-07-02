@@ -1,0 +1,5 @@
+Flask
+mysql-connector-python
+# these are the requirements / libraries of python that needs to be installed...
+# use command in terminal: pip install -r requirements.txt
+#it will install the above listed libraries .

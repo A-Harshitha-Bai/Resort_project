@@ -1,0 +1,112 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<!-- Hero Section -->
+<div class="row min-vh-75 align-items-center mb-5 py-5" style="background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1500&q=80'); background-size: cover; background-position: center; border-radius: 30px; margin: 0 10px;">
+    <div class="col-md-8 mx-auto text-center text-white">
+        {% if session.user_id %}
+            <h1 class="display-3 fw-bold mb-4">Welcome Back! Ready for Your Next Escape?</h1>
+            <p class="lead mb-5 opacity-75">Check your current bookings or find a new luxury destination for your next stay.</p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="/search" class="btn btn-primary rounded-pill px-5 py-3 fw-bold shadow">Find Resorts</a>
+                <a href="/dashboard" class="btn btn-outline-light rounded-pill px-5 py-3 fw-bold shadow">Go to Dashboard</a>
+            </div>
+        {% else %}
+            <h1 class="display-3 fw-bold mb-4">Discover Your Perfect Escape</h1>
+            <p class="lead mb-5 opacity-75">Book luxury resorts, order fine dining, and manage your entire vacation in one place.</p>
+            <div class="card p-2 shadow-lg mx-auto" style="border-radius: 50px; max-width: 600px; background: rgba(30, 41, 59, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(16, 185, 129, 0.3);">
+                <form action="/search" method="GET" class="d-flex align-items-center">
+                    <div class="flex-grow-1 px-3">
+                        <input type="text" name="location" class="form-control border-0 shadow-none bg-transparent text-white" placeholder="Where do you want to go? (e.g. Bangalore, Mangaluru)" style="color: white !important;">
+                    </div>
+                    <button type="submit" class="btn btn-primary rounded-pill px-5 py-3 fw-bold shadow">
+                        Check Availability
+                    </button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Smart Picks (AI Recommendations) -->
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1" style="color: var(--text-main);">✨ Smart Picks for You</h2>
+            <p style="color: var(--text-muted);">Personalized recommendations based on premium ratings</p>
+        </div>
+        <a href="/search" class="btn btn-link text-decoration-none fw-bold" style="color: var(--primary-emerald);">View All <i class="fas fa-arrow-right ms-2"></i></a>
+    </div>
+
+    <div class="row g-4">
+        {% for resort in featured_resorts %}
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm resort-card" style="border-radius: 20px; overflow: hidden;">
+                <div class="position-relative">
+                    <img src="{{ resort[4] if resort[4] else 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80' }}" class="card-img-top" alt="{{ resort[1] }}" style="height: 250px; object-fit: cover;">
+                    <div class="position-absolute top-0 end-0 m-3">
+                        <span class="badge rounded-pill px-3 py-2 shadow-sm fw-bold" style="background: rgba(16, 185, 129, 0.9); color: white; backdrop-filter: blur(5px);">
+                            ₹{{ resort[3] }}/night
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="small fw-bold text-uppercase mb-2" style="color: var(--primary-emerald);"><i class="fas fa-star text-warning me-1"></i> Highly Rated</div>
+                    <h5 class="card-title fw-bold mb-2">{{ resort[1] }}</h5>
+                    <p class="small mb-4" style="color: var(--text-muted);"><i class="fas fa-map-marker-alt me-1"></i> {{ resort[2] }}</p>
+                    <a href="/search?location={{ resort[2] }}" class="btn btn-outline-dark w-100 rounded-pill fw-bold">Check Availability</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Quick Features -->
+<div class="container py-5">
+    <div class="row g-4 text-center">
+        <div class="col-md-3">
+            <div class="p-4 rounded-4 h-100" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2);">
+                <i class="fas fa-shield-alt fa-2x mb-3" style="color: var(--primary-emerald);"></i>
+                <h6 class="fw-bold" style="color: var(--text-main);">Secure Payment</h6>
+                <p class="small mb-0 opacity-75" style="color: var(--text-muted);">Safe and encrypted transactions</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-4 rounded-4 h-100" style="background: rgba(13, 148, 136, 0.1); border: 1px solid rgba(13, 148, 136, 0.2);">
+                <i class="fas fa-utensils fa-2x mb-3" style="color: var(--primary-teal);"></i>
+                <h6 class="fw-bold" style="color: var(--text-main);">Fine Dining</h6>
+                <p class="small mb-0 opacity-75" style="color: var(--text-muted);">Order food directly to your room</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-4 rounded-4 h-100" style="background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.2);">
+                <i class="fas fa-tags fa-2x mb-3" style="color: #38bdf8;"></i>
+                <h6 class="fw-bold" style="color: var(--text-main);">Smart Offers</h6>
+                <p class="small mb-0 opacity-75" style="color: var(--text-muted);">Get the best deals automatically</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-4 rounded-4 h-100" style="background: rgba(250, 204, 21, 0.1); border: 1px solid rgba(250, 204, 21, 0.2);">
+                <i class="fas fa-bell fa-2x mb-3" style="color: #facc15;"></i>
+                <h6 class="fw-bold" style="color: var(--text-main);">Real-time Updates</h6>
+                <p class="small mb-0 opacity-75" style="color: var(--text-muted);">Instant booking notifications</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .resort-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .resort-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1) !important;
+    }
+    .min-vh-75 {
+        min-height: 75vh;
+    }
+</style>
+
+{% endblock %}

@@ -1,0 +1,250 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<div class="d-flex align-items-center justify-content-between mb-5 animate__animated animate__fadeIn">
+    <div>
+        <h2 class="mb-1 text-white fw-bold">System Overview</h2>
+        <p class="text-white-50 mb-0">Operational dashboard for resort and reservation management.</p>
+    </div>
+    <div class="d-flex gap-3 flex-wrap">
+        <a href="/admin/manage_rooms" class="btn btn-warning shadow-lg px-4 py-2 rounded-pill fw-bold text-uppercase" style="letter-spacing: 0.5px;">
+            <i class="fas fa-plus me-2"></i> Add Room
+        </a>
+        <a href="/admin/requests" class="btn btn-danger shadow-lg px-4 py-2 rounded-pill fw-bold text-uppercase position-relative" style="letter-spacing: 0.5px;">
+            <i class="fas fa-clock me-2"></i> Pending Requests
+            {% if pending_requests > 0 %}
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-white text-danger" style="font-size: 0.7rem;">
+                {{ pending_requests }}
+            </span>
+            {% endif %}
+        </a>
+    </div>
+</div>
+
+{% if low_stock %}
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="card border-0 shadow-lg alert-card" style="background: rgba(220, 53, 69, 0.1); backdrop-filter: blur(10px); border: 1px solid rgba(220, 53, 69, 0.3) !important;">
+            <div class="card-body py-3 d-flex align-items-center">
+                <div class="bg-danger text-white rounded-circle p-2 me-3 d-flex align-items-center justify-content-center" style="width: 45px; height: 45px; box-shadow: 0 0 15px rgba(220, 53, 69, 0.4);">
+                    <i class="fas fa-exclamation-triangle fa-lg"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <h6 class="mb-1 fw-bold text-white">Inventory Warning: {{ low_stock|length }} items require attention</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for item in low_stock[:5] %}
+                            <span class="badge rounded-pill {% if item[2] == 0 %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                                {{ item[1] }}: {{ item[2] }} left
+                            </span>
+                        {% endfor %}
+                        {% if low_stock|length > 5 %}
+                            <span class="text-white-50 small">+ {{ low_stock|length - 5 }} more...</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <a href="/inventory" class="btn btn-sm btn-danger px-4 rounded-pill fw-bold shadow">Manage Inventory</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-4 mb-5">
+    <div class="col-12 col-sm-6 col-lg-4">
+        <div class="card border-0 shadow-lg h-100 stats-card">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="stats-icon" style="color: var(--primary-emerald);"><i class="fas fa-users fa-lg"></i></div>
+                    <span class="badge bg-success bg-opacity-10 text-success rounded-pill">Active</span>
+                </div>
+                <h6 class="text-uppercase small fw-bold mb-2" style="letter-spacing: 1px; color: var(--text-muted);">Total Customers</h6>
+                <h2 class="fw-bold mb-1 text-white">{{ users|length }}</h2>
+                <p class="text-white-50 small mb-0">Registered customers</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-4">
+        <div class="card border-0 shadow-lg h-100 stats-card">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="stats-icon" style="color: #60a5fa;"><i class="fas fa-hotel fa-lg"></i></div>
+                    <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill">Active</span>
+                </div>
+                <h6 class="text-uppercase small fw-bold mb-2" style="letter-spacing: 1px; color: var(--text-muted);">Total Resorts</h6>
+                <h2 class="fw-bold mb-1 text-white">{{ resorts|length }}</h2>
+                <p class="text-white-50 small mb-0">Listed destinations</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-4">
+        <div class="card border-0 shadow-lg h-100 stats-card">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="stats-icon" style="color: #fbbf24;"><i class="fas fa-calendar-check fa-lg"></i></div>
+                    <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill">Total Bookings</span>
+                </div>
+                <h6 class="text-uppercase small fw-bold mb-2" style="letter-spacing: 1px; color: var(--text-muted);">Total Bookings</h6>
+                <h2 class="fw-bold mb-1 text-white">{{ booking_stats.total }}</h2>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill" style="font-size: 0.7rem;">Pending: {{ booking_stats.pending }}</span>
+                    <span class="badge bg-success bg-opacity-10 text-success rounded-pill" style="font-size: 0.7rem;">Approved: {{ booking_stats.approved }}</span>
+                    <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill" style="font-size: 0.7rem;">Cancelled: {{ booking_stats.cancelled }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-5">
+    <!-- Users List -->
+    <div class="col-12 col-lg-4">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <h5 class="text-white fw-bold mb-0">Recent Customers</h5>
+        </div>
+        <div class="list-container shadow-lg scroll-bar" style="max-height: 400px; overflow-y: auto;">
+            {% for user in users %}
+            <div class="list-item-glass p-3 mb-2 d-flex align-items-center">
+                <div class="avatar-sm me-3">{{ user[1][0]|upper }}</div>
+                <div>
+                    <div class="text-white fw-bold small">{{ user[1] }}</div>
+                    <div class="text-white-50 smaller">{{ user[2] }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Resorts List -->
+    <div class="col-12 col-lg-8">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <h5 class="text-white fw-bold mb-0">Resort Inventory</h5>
+        </div>
+        <div class="table-container shadow-lg scroll-bar" style="max-height: 400px; overflow-y: auto;">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="sticky-top" style="z-index: 10;">
+                    <tr>
+                        <th>Property</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th class="text-end">Base Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for resort in resorts %}
+                    <tr class="glass-row">
+                        <td>
+                            <div class="text-white fw-bold small">{{ resort[1] }}</div>
+                            <div class="text-white-50 smaller">ID: #{{ resort[0] }}</div>
+                        </td>
+                        <td class="text-white-50 small">{{ resort[2] }}</td>
+                        <td><span class="badge bg-success bg-opacity-10 text-success smaller">Live</span></td>
+                        <td class="text-end fw-bold" style="color: var(--primary-emerald);">₹{{ resort[3] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Bookings (Full Width) -->
+    <div class="col-12 mt-5">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <h5 class="text-white fw-bold mb-0">Latest Reservations</h5>
+            <a href="/admin/requests" class="btn btn-sm btn-outline-light rounded-pill px-3">Process Requests</a>
+        </div>
+        <div class="table-container shadow-lg">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Guest</th>
+                            <th>Resort</th>
+                            <th>Stay Duration</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings[:10] %}
+                        <tr class="glass-row">
+                            <td>
+                                <div class="text-white fw-bold small">{{ booking[1] }}</div>
+                                <div class="text-white-50 smaller">ID: #{{ booking[0] }}</div>
+                            </td>
+                            <td class="text-white small">{{ booking[2] }}</td>
+                            <td class="text-white-50 small">{{ booking[3] }} to {{ booking[4] }}</td>
+                            <td>
+                                <span class="badge rounded-pill px-3 py-2 {% if booking[5] == 'Booked' %}bg-success{% elif booking[5] == 'Cancelled' %}bg-danger{% else %}bg-warning text-dark{% endif %}" style="backdrop-filter: blur(5px);">
+                                    {{ booking[5] | upper }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <a href="/admin/view_booking/{{ booking[0] }}" class="btn btn-sm btn-info text-white rounded-pill px-3">Details</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stats-card {
+        background: rgba(30, 41, 59, 0.4);
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--glass-border) !important;
+        border-radius: 16px;
+    }
+    .table-container, .list-container {
+        background: rgba(30, 41, 59, 0.4);
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+    }
+    .table thead th {
+        background: rgba(15, 23, 42, 0.9) !important;
+        border-bottom: 1px solid var(--glass-border) !important;
+        color: var(--primary-teal) !important;
+        text-transform: uppercase;
+        font-size: 0.7rem;
+        letter-spacing: 1px;
+        padding: 15px 20px !important;
+    }
+    .glass-row { transition: all 0.2s ease; border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important; }
+    .glass-row:hover { background: rgba(255, 255, 255, 0.03) !important; }
+    .glass-row td { padding: 12px 20px !important; }
+    
+    .list-item-glass {
+        background: rgba(255, 255, 255, 0.02);
+        border-radius: 12px;
+        border: 1px solid transparent;
+        transition: all 0.2s ease;
+    }
+    .list-item-glass:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(16, 185, 129, 0.2);
+    }
+    .avatar-sm {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, var(--primary-teal), var(--primary-emerald));
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 0.9rem;
+    }
+    .smaller { font-size: 0.75rem; }
+    
+    /* Scrollbar Styling */
+    .scroll-bar::-webkit-scrollbar { width: 6px; }
+    .scroll-bar::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.1); }
+    .scroll-bar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
+    .scroll-bar::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
+</style>
+
+{% endblock %}

@@ -1,0 +1,155 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- Profile Header Card -->
+        <div class="card border-0 shadow-lg mb-4" style="border-radius: 30px; overflow: hidden;">
+            <div class="card-body p-0">
+                <div class="p-5 text-center text-white position-relative overflow-hidden" style="background: linear-gradient(135deg, var(--primary-teal), var(--primary-emerald));">
+                    <!-- Decorative Background Elements -->
+                    <div class="position-absolute top-0 start-0 w-100 h-100 opacity-25" style="background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);"></div>
+                    <div class="position-absolute top-0 start-0 w-100 h-100" style="background: url('https://www.transparenttextures.com/patterns/cubes.png'); opacity: 0.1;"></div>
+                    
+                    <div class="avatar-circle mx-auto mb-4 shadow-lg d-flex align-items-center justify-content-center fw-bold" style="background: rgba(15, 23, 42, 0.8); color: var(--primary-emerald); width: 130px; height: 130px; border-radius: 50%; border: 6px solid rgba(255,255,255,0.3); font-size: 3.5rem;">
+                        {{ user[1][0]|upper }}
+                    </div>
+                    <h1 class="fw-bold mb-2">{{ user[1] }}</h1>
+                    <div class="d-flex justify-content-center gap-2">
+                        <span class="badge rounded-pill bg-white text-primary px-4 py-2 fw-bold text-uppercase" style="letter-spacing: 1px; font-size: 0.8rem;">
+                            <i class="fas fa-id-badge me-2"></i> {{ user[3] }}
+                        </span>
+                        <span class="badge rounded-pill bg-info text-white px-4 py-2 fw-bold text-uppercase" style="letter-spacing: 1px; font-size: 0.8rem;">
+                            <i class="fas fa-check-circle me-2"></i> Verified
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="p-4 p-md-5" style="background: var(--light-slate);">
+                    <div class="row g-4 align-items-stretch">
+                        <!-- Overview column -->
+                        <div class="col-md-7">
+                            <div class="p-4 rounded-4 h-100" style="background: rgba(15, 23, 42, 0.5); border: 1px solid var(--glass-border);">
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <h5 class="fw-bold mb-0">Identity Overview</h5>
+                                    <i class="fas fa-ellipsis-v text-muted"></i>
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-6">
+                                        <div class="small mb-1" style="color: var(--text-muted);">Account ID</div>
+                                        <div class="p-3 rounded-3 fw-bold" style="background: rgba(30, 41, 59, 0.7); border: 1px solid var(--glass-border); color: var(--text-main);">#{{ user[0] }}</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="small mb-1" style="color: var(--text-muted);">Role Type</div>
+                                        <div class="p-3 rounded-3 fw-bold" style="background: rgba(30, 41, 59, 0.7); border: 1px solid var(--glass-border); color: var(--primary-emerald);">{{ user[3]|capitalize }}</div>
+                                    </div>
+                                    <div class="col-12 mt-4">
+                                        <div class="small mb-1" style="color: var(--text-muted);">Primary Email</div>
+                                        <div class="p-3 rounded-3 d-flex align-items-center" style="background: rgba(30, 41, 59, 0.7); border: 1px solid var(--glass-border);">
+                                            <i class="fas fa-envelope-open-text me-3" style="color: var(--primary-teal);"></i>
+                                            <span class="fw-bold" style="color: var(--text-main);">{{ user[2] }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Settings column -->
+                        <div class="col-md-5">
+                            <div class="p-4 rounded-4 shadow-sm h-100 d-flex flex-column" style="background: rgba(30, 41, 59, 0.3); border: 1px solid var(--glass-border);">
+                                <h5 class="fw-bold mb-3" style="color: var(--text-main);">Management</h5>
+                                <p class="small mb-auto" style="color: var(--text-muted);">Manage your account credentials, security settings, and personal preference notifications.</p>
+                                
+                                <div class="mt-4">
+                                    <button class="btn btn-primary w-100 rounded-pill py-3 fw-bold shadow-sm d-flex justify-content-between align-items-center px-4" type="button" data-bs-toggle="collapse" data-bs-target="#settingsCollapse">
+                                        <span><i class="fas fa-cog me-2"></i> Settings</span>
+                                        <i class="fas fa-chevron-down small"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible Settings Panel -->
+                    <div class="collapse mt-4" id="settingsCollapse">
+                        <div class="card card-body border-0 p-4 p-md-5" style="border-radius: 20px; background: rgba(15, 23, 42, 0.6);">
+                            <div class="d-flex align-items-center mb-4">
+                                <div class="text-white rounded-pill p-2 me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background: var(--primary-teal);">
+                                    <i class="fas fa-pen-nib"></i>
+                                </div>
+                                <h4 class="fw-bold mb-0" style="color: var(--text-main);">Update Personal Info</h4>
+                            </div>
+
+                            <form method="POST">
+                                <div class="row g-4">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label small fw-bold text-muted">DISPLAY NAME</label>
+                                            <input type="text" class="form-control border-0 shadow-sm p-3" name="name" value="{{ user[1] }}" required style="border-radius: 12px;">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label small fw-bold text-muted">EMAIL ADDRESS</label>
+                                            <input type="email" class="form-control border-0 shadow-sm p-3" name="email" value="{{ user[2] }}" required style="border-radius: 12px;">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 text-end">
+                                    <button type="submit" class="btn btn-primary rounded-pill px-5 py-3 fw-bold shadow">
+                                        Save All Changes <i class="fas fa-save ms-2"></i>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Secondary section (History info etc) -->
+        <div class="row g-4 mt-2">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm text-center p-4 h-100" style="border-radius: 20px; background: rgba(30, 41, 59, 0.7); border: 1px solid var(--glass-border) !important;">
+                    <div class="fs-3 mb-2" style="color: var(--primary-emerald);"><i class="fas fa-history"></i></div>
+                    <h6 class="fw-bold mb-1" style="color: var(--text-main);">Recent Stays</h6>
+                    <a href="/booking_history" class="small text-decoration-none" style="color: var(--primary-teal);">View Activity</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm text-center p-4 h-100" style="border-radius: 20px; background: rgba(30, 41, 59, 0.7); border: 1px solid var(--glass-border) !important;">
+                    <div class="fs-3 mb-2" style="color: #34d399;"><i class="fas fa-utensils"></i></div>
+                    <h6 class="fw-bold mb-1" style="color: var(--text-main);">Food Orders</h6>
+                    <a href="#" class="small text-decoration-none" style="color: #34d399;">Check Status</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm text-center p-4 h-100" style="border-radius: 20px; background: rgba(30, 41, 59, 0.7); border: 1px solid var(--glass-border) !important;">
+                    <div class="fs-3 mb-2" style="color: #facc15;"><i class="fas fa-bell"></i></div>
+                    <h6 class="fw-bold mb-1" style="color: var(--text-main);">Notifications</h6>
+                    <a href="#" class="small text-decoration-none" style="color: #facc15;">Alert Center</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .rounded-4 { border-radius: 20px !important; }
+    .avatar-circle { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .avatar-circle:hover { transform: scale(1.05) translateY(-5px); }
+    .form-control:focus {
+        box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.1);
+        background: #fff;
+    }
+    .btn-dark {
+        background-color: #1a1e21;
+        transition: all 0.2s;
+    }
+    .btn-dark:hover {
+        background-color: #000;
+        transform: translateY(-2px);
+    }
+</style>
+
+{% endblock %}

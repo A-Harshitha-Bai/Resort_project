@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resort Booking System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="modern-theme">
+
+<nav class="navbar navbar-expand-lg glass-navbar fixed-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="/">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Resort Booking Logo" height="40" class="me-2 rounded shadow-sm" style="filter: drop-shadow(0 0 5px rgba(16, 185, 129, 0.3));">
+            <span>Resort Booking</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-center">
+                {% if session.admin %}
+                    {# ── Admin navigation ── #}
+                    <li class="nav-item"><a class="nav-link nav-btn nav-admin-dash" href="/admin_dashboard"><i class="fas fa-chart-line me-1"></i> Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link nav-btn" href="/add_resort"><i class="fas fa-plus-circle me-1"></i> Add Resort</a></li>
+                    <li class="nav-item"><a class="nav-link nav-btn" href="/manage_resorts"><i class="fas fa-hotel me-1"></i> Manage Resorts</a></li>
+                    <li class="nav-item"><a class="nav-link nav-btn" href="/admin/manage_rooms"><i class="fas fa-door-open me-1"></i> Manage Rooms</a></li>
+                    <li class="nav-item"><a class="nav-link nav-btn" href="/admin/requests"><i class="fas fa-calendar-check me-1"></i> Manage Bookings</a></li>
+                    <li class="nav-item"><a class="nav-link nav-btn" href="/admin/analytics"><i class="fas fa-chart-pie me-1"></i> Reports</a></li>
+                    <li class="nav-item dropdown ms-2">
+                        <a class="nav-link nav-btn dropdown-toggle" href="#" id="adminMoreDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-ellipsis-h me-1"></i> More
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0" aria-labelledby="adminMoreDropdown" style="background: var(--light-slate); backdrop-filter: blur(10px); border: 1px solid var(--glass-border) !important; border-radius: 12px;">
+                            <li><a class="dropdown-item text-white py-2" href="/admin/orders"><i class="fas fa-hamburger me-2 text-primary-emerald"></i> Orders</a></li>
+                            <li><a class="dropdown-item text-white py-2" href="/admin_chat"><i class="fas fa-headset me-2 text-primary-emerald"></i> Customer Chat</a></li>
+                            <li><a class="dropdown-item text-white py-2" href="/inventory"><i class="fas fa-boxes me-2 text-primary-emerald"></i> Inventory</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item ms-2"><a class="nav-link nav-btn text-danger" href="/logout"><i class="fas fa-sign-out-alt me-1"></i> Logout</a></li>
+                {% elif session.user_id %}
+                    {# ── Logged-in user navigation ── #}
+                    <li class="nav-item dropdown me-3">
+                        <a class="nav-link position-relative" href="#" id="notifDropdown" role="button" data-bs-toggle="dropdown" onclick="loadNotifications()">
+                            <i class="fas fa-bell fs-5"></i>
+                            <span id="notifBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" style="font-size: 0.6rem;">
+                                0
+                            </span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-0" aria-labelledby="notifDropdown" style="width: 300px; border-radius: 12px; overflow: hidden; max-height: 450px;">
+                            <li class="bg-dark text-white p-3 d-flex justify-content-between align-items-center" style="height: 60px;">
+                                <span class="fw-bold">Notifications</span>
+                                <button class="btn btn-sm btn-outline-light border-0" onclick="markAllRead()" style="font-size: 0.7rem;">Mark all as read</button>
+                            </li>
+                            <div id="notifList" class="list-group list-group-flush" style="max-height: 380px; overflow-y: auto;">
+                                <div class="p-4 text-center text-muted small">Loading...</div>
+                            </div>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link nav-btn nav-dashboard" href="/dashboard"><i class="fas fa-th-large me-1"></i> Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link nav-btn nav-search" href="/search"><i class="fas fa-search me-1"></i> Search</a></li>
+                    <li class="nav-item"><a class="nav-link nav-btn nav-history" href="/booking_history"><i class="fas fa-history me-1"></i> Bookings</a></li>
+                    <li class="nav-item"><a class="nav-link nav-btn" href="/user_guide"><i class="fas fa-book-open me-1"></i> User Guide</a></li>
+                    <li class="nav-item dropdown ms-2">
+                        <a class="nav-link nav-btn dropdown-toggle" href="#" id="moreDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-ellipsis-h me-1"></i> More
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0" aria-labelledby="moreDropdown" style="background: var(--light-slate); backdrop-filter: blur(10px); border: 1px solid var(--glass-border) !important; border-radius: 12px;">
+                            <li><a class="dropdown-item text-white py-2" href="/profile"><i class="fas fa-user-circle me-2 text-primary-emerald"></i> Profile</a></li>
+                            <li><a class="dropdown-item text-white py-2" href="/chat"><i class="fas fa-comments me-2 text-primary-emerald"></i> Chat</a></li>
+                            {% if g.has_active_booking %}
+                            <li><a class="dropdown-item text-white py-2" href="/menu"><i class="fas fa-utensils me-2 text-primary-emerald"></i> Food Menu</a></li>
+                            {% endif %}
+                            <li><a class="dropdown-item text-white py-2" href="/review"><i class="fas fa-star me-2 text-primary-emerald"></i> Reviews</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item ms-2"><a class="nav-link nav-btn text-danger" href="/logout"><i class="fas fa-sign-out-alt me-1"></i> Logout</a></li>
+                {% else %}
+                    {# ── Public visitor navigation ── #}
+                    <li class="nav-item"><a class="nav-link nav-btn" href="/user_guide"><i class="fas fa-book-open me-1"></i> User Guide</a></li>
+                    <li class="nav-item"><a class="nav-link nav-btn nav-login" href="/login"><i class="fas fa-sign-in-alt me-1"></i> Login</a></li>
+                    <li class="nav-item"><a class="nav-link nav-btn nav-register" href="/register"><i class="fas fa-user-plus me-1"></i> Register</a></li>
+                    <li class="nav-item"><a class="nav-link nav-btn nav-admin" href="/admin_login"><i class="fas fa-user-shield me-1"></i> Admin Login</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container main-content mt-5 pt-5">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script>
+          document.addEventListener('DOMContentLoaded', function() {
+            {% for category, message in messages %}
+              Swal.fire({
+                title: '{{ "Success!" if category == "success" else "Notice" if category == "info" else "Warning" if category == "warning" else "Error!" if category == "error" else "Message" }}',
+                text: "{{ message }}",
+                icon: '{{ "success" if category == "success" else "info" if category == "info" else "warning" if category == "warning" else "error" if category == "error" else "info" }}',
+                confirmButtonColor: '#10b981',
+                background: '#1e293b',
+                color: '#f8fafc',
+                timer: 4000,
+                timerProgressBar: true
+              });
+            {% endfor %}
+          });
+        </script>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+<script>
+    function loadNotifications() {
+        const list = document.getElementById('notifList');
+        const badge = document.getElementById('notifBadge');
+        
+        fetch('/notifications')
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    // Update badge
+                    if (data.unread_count > 0) {
+                        badge.innerText = data.unread_count;
+                        badge.classList.remove('d-none');
+                    } else {
+                        badge.classList.add('d-none');
+                    }
+
+                    // Update list
+                    if (data.notifications.length === 0) {
+                        list.innerHTML = '<div class="p-4 text-center text-muted small">No notifications</div>';
+                    } else {
+                        list.innerHTML = data.notifications.map(n => `
+                            <div class="list-group-item p-3 ${n.is_read ? 'opacity-75 bg-light' : 'bg-white'}" style="border-left: 4px solid ${n.is_read ? 'transparent' : '#0d6efd'};">
+                                <div class="small fw-bold">${n.message}</div>
+                                <div class="text-muted" style="font-size: 0.7rem;">${n.time}</div>
+                            </div>
+                        `).join('');
+                    }
+                }
+            });
+    }
+
+    function markAllRead() {
+        fetch('/mark_notifications_read', { method: 'POST' })
+            .then(() => {
+                loadNotifications();
+            });
+    }
+
+    // Initial load
+    if (document.getElementById('notifDropdown')) {
+        loadNotifications();
+        // Removed setInterval to prevent layout jitter issues
+    }
+</script>
+</body>
+</html>

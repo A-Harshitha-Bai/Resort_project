@@ -1,0 +1,70 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h2 class="text-white fw-bold">Manage Resorts</h2>
+        <p class="text-white-50 mb-0">View, edit, and delete resort records</p>
+    </div>
+    <a href="/add_resort" class="btn btn-primary px-4 py-2 rounded-pill">
+        <i class="fas fa-plus me-2"></i> Add New Resort
+    </a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Resort Name</th>
+                        <th>Location</th>
+                        <th>Category</th>
+                        <th>Price/Night</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for resort in resorts %}
+                    <tr>
+                        <td><span class="badge bg-secondary">{{ resort[0] }}</span></td>
+                        <td>
+                            <div class="fw-bold">{{ resort[1] }}</div>
+                            {% if resort[6] %}
+                            <small class="text-muted">Image available</small>
+                            {% endif %}
+                        </td>
+                        <td>{{ resort[2] }}</td>
+                        <td><span class="badge bg-info">{{ resort[4] }}</span></td>
+                        <td class="fw-bold text-success">₹{{ resort[3] }}</td>
+                        <td><span class="badge bg-success">Active</span></td>
+                        <td class="text-end">
+                            <a href="/edit_resort/{{ resort[0] }}" class="btn btn-sm btn-warning me-1">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <form action="/delete_resort/{{ resort[0] }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this resort?');">
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <div class="text-muted">
+                                <i class="fas fa-hotel fa-3x mb-3"></i>
+                                <p class="mb-0">No resorts found. Add your first resort!</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-11">
+        <div class="card border-0 shadow-lg" style="background: var(--glass-bg); backdrop-filter: blur(20px); border-radius: 20px; border: 1px solid var(--glass-border) !important;">
+            <div class="card-header border-0 py-4" style="background: rgba(16, 185, 129, 0.1); border-bottom: 1px solid var(--glass-border) !important;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0 fw-bold text-white"><i class="fas fa-utensils me-3 text-primary-emerald"></i>Food Order Management</h4>
+                    <div class="badge rounded-pill bg-dark border border-secondary px-3 py-2">{{ orders|length }} Orders Total</div>
+                </div>
+            </div>
+            <div class="card-body p-0 pb-5">
+                <div class="table-responsive" style="overflow: visible !important;">
+                    <table class="table table-hover align-middle mb-0" style="color: var(--text-main); min-width: 900px;">
+                        <thead>
+                            <tr style="background: rgba(255, 255, 255, 0.05);">
+                                <th class="ps-4 border-0 py-3 text-uppercase small letter-spacing-1 opacity-75">ID</th>
+                                <th class="border-0 py-3 text-uppercase small letter-spacing-1 opacity-75">Customer</th>
+                                <th class="border-0 py-3 text-uppercase small letter-spacing-1 opacity-75">Booking #</th>
+                                <th class="border-0 py-3 text-uppercase small letter-spacing-1 opacity-75">Total Amount</th>
+                                <th class="border-0 py-3 text-uppercase small letter-spacing-1 opacity-75">Status</th>
+                                <th class="border-0 py-3 text-uppercase small letter-spacing-1 opacity-75">Order Date</th>
+                                <th class="text-end pe-4 border-0 py-3 text-uppercase small letter-spacing-1 opacity-75">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                                <td class="ps-4 text-white opacity-50">#{{ order[0] }}</td>
+                                <td class="fw-bold text-white">{{ order[1] }}</td>
+                                <td><span class="badge rounded-pill bg-secondary bg-opacity-25 border border-secondary border-opacity-50 text-white">#{{ order[2] }}</span></td>
+                                <td class="fw-bold" style="color: var(--primary-emerald);">₹{{ "{:,.2f}".format(order[3]) }}</td>
+                                <td>
+                                    {% if order[4] == 'Pending' %}
+                                        <span class="badge rounded-pill bg-warning bg-opacity-10 text-warning px-3 py-2 border border-warning border-opacity-25">Pending</span>
+                                    {% elif order[4] == 'Preparing' %}
+                                        <span class="badge rounded-pill bg-info bg-opacity-10 text-info px-3 py-2 border border-info border-opacity-25">Preparing</span>
+                                    {% elif order[4] == 'Delivered' %}
+                                        <span class="badge rounded-pill bg-success bg-opacity-10 text-success px-3 py-2 border border-success border-opacity-25">Delivered</span>
+                                    {% else %}
+                                        <span class="badge rounded-pill bg-secondary bg-opacity-10 text-white px-3 py-2 border border-secondary border-opacity-25">{{ order[4] }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small text-white opacity-50">{{ order[5].strftime('%d %b, %H:%M') if order[5] else 'N/A' }}</td>
+                                <td class="text-end pe-4">
+                                    <div class="dropdown dropup">
+                                        <button class="btn btn-sm btn-light dropdown-toggle rounded-pill px-4 fw-bold shadow-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                            Change Status
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-2" style="border-radius: 15px; background: #ffffff; z-index: 9999; margin-top: 5px;">
+                                            <li><a class="dropdown-item py-2 text-dark rounded-3 mb-1 fw-bold" href="/admin/update_order_status/{{ order[0] }}/Preparing"><i class="fas fa-fire me-2 text-info"></i>Preparing</a></li>
+                                            <li><a class="dropdown-item py-2 text-dark rounded-3 mb-1 fw-bold" href="/admin/update_order_status/{{ order[0] }}/Delivered"><i class="fas fa-check-circle me-2 text-success"></i>Delivered</a></li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li><a class="dropdown-item py-2 text-danger rounded-3 fw-bold" href="/admin/update_order_status/{{ order[0] }}/Cancelled"><i class="fas fa-times me-2"></i>Cancel Order</a></li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% if not orders %}
+                            <tr>
+                                <td colspan="7" class="text-center py-5 text-white opacity-50">
+                                    <i class="fas fa-receipt fa-3x mb-3 d-block opacity-25"></i>
+                                    No food orders found.
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .letter-spacing-1 { letter-spacing: 1px; }
+    .hover-effect:hover {
+        background: rgba(255, 255, 255, 0.1) !important;
+        color: white !important;
+    }
+    .dropdown-item i { width: 20px; }
+</style>
+
+{% endblock %}
